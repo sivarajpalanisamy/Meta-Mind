@@ -1,0 +1,79 @@
+import { createClient } from "@/lib/supabase/server";
+import { NextResponse } from "next/server";
+import { fetchCampaignsWithInsights } from "@/lib/meta-api";
+
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const { searchParams } = new URL(request.url);
+    const days = searchParams.get("days") || "30";
+
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    // Get the ad account with access token
+    const { data: account, error: accountError } = await supabase
+      .from("ad_accounts")
+      .select("*")
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .single();
+
+    if (accountError || !account) {
+      return NextResponse.json(
+        { success: false, error: "Ad account not found" },
+        { status: 404 }
+      );
+    }
+
+    // Map days to Meta date preset
+    const datePresetMap: Record<string, string> = {
+      "7": "last_7d",
+      "14": "last_14d",
+      "30": "last_30d",
+      "90": "last_90d",
+    };
+    const datePreset = datePresetMap[days] || "last_30d";
+
+    // Fetch campaigns from Meta API
+    const result = await fetchCampaignsWithInsights(
+      account.meta_account_id,
+      account.access_token,
+      datePreset
+    );
+
+    if (!result.success) {
+      return NextResponse.json(
+        { success: false, error: result.error },
+        { status: 400 }
+      );
+    }
+
+    // Sort campaigns by spend (highest first)
+    const sortedCampaigns = (result.data || []).sort((a, b) => b.spend - a.spend);
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        campaigns: sortedCampaigns,
+        currency: account.currency || "USD",
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching campaigns:", error);
+    return NextResponse.json(
+      { success: false, error: "Failed to fetch campaigns" },
+      { status: 500 }
+    );
+  }
+}
