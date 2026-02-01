@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Megaphone,
   CheckCircle2,
@@ -57,6 +58,9 @@ type SortField = "name" | "spend" | "impressions" | "clicks" | "results" | "cost
 type SortDirection = "asc" | "desc";
 
 export function CampaignsPageContent({ adAccounts }: CampaignsPageContentProps) {
+  const searchParams = useSearchParams();
+  const selectedCampaignId = searchParams.get("selected");
+
   const [selectedAccount, setSelectedAccount] = React.useState<string | null>(
     adAccounts.length > 0 ? adAccounts[0].id : null
   );
@@ -65,8 +69,26 @@ export function CampaignsPageContent({ adAccounts }: CampaignsPageContentProps) 
   const [isLoading, setIsLoading] = React.useState(false);
   const [sortField, setSortField] = React.useState<SortField>("spend");
   const [sortDirection, setSortDirection] = React.useState<SortDirection>("desc");
+  const [highlightedCampaign, setHighlightedCampaign] = React.useState<string | null>(null);
 
   const selectedAccountData = adAccounts.find((a) => a.id === selectedAccount);
+
+  // Handle scrolling to selected campaign when data loads
+  React.useEffect(() => {
+    if (selectedCampaignId && campaigns.length > 0 && !isLoading) {
+      setHighlightedCampaign(selectedCampaignId);
+      // Scroll to the campaign row
+      const element = document.getElementById(`campaign-${selectedCampaignId}`);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      // Remove highlight after 3 seconds
+      const timer = setTimeout(() => {
+        setHighlightedCampaign(null);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [selectedCampaignId, campaigns, isLoading]);
 
   React.useEffect(() => {
     if (selectedAccount) {
@@ -219,7 +241,7 @@ export function CampaignsPageContent({ adAccounts }: CampaignsPageContentProps) 
         />
         <MetricCard
           title="Total Spend"
-          value={formatCurrency(totals.spend, selectedAccountData?.currency || "USD")}
+          value={formatCurrency(totals.spend, selectedAccountData?.currency || "INR")}
           icon={DollarSign}
           iconColor="text-purple-600"
           iconBgColor="bg-purple-100 dark:bg-purple-900/30"
@@ -241,7 +263,7 @@ export function CampaignsPageContent({ adAccounts }: CampaignsPageContentProps) 
         title="Top Campaigns Comparison"
         metrics={["spend", "conversions"]}
         height={280}
-        currency={selectedAccountData?.currency || "USD"}
+        currency={selectedAccountData?.currency || "INR"}
         maxItems={5}
       />
 
@@ -301,7 +323,12 @@ export function CampaignsPageContent({ adAccounts }: CampaignsPageContentProps) 
                   {sortedCampaigns.map((campaign) => (
                     <tr
                       key={campaign.id}
-                      className="border-b border-border/50 hover:bg-muted/30 transition-colors cursor-pointer"
+                      id={`campaign-${campaign.id}`}
+                      className={`border-b border-border/50 hover:bg-muted/30 transition-all cursor-pointer ${
+                        highlightedCampaign === campaign.id
+                          ? "bg-primary/10 ring-2 ring-primary/50 ring-inset"
+                          : ""
+                      }`}
                     >
                       <td className="py-3 pr-4">
                         <Link href={`/adsets?campaignId=${campaign.id}&campaignName=${encodeURIComponent(campaign.name)}`} className="flex items-center gap-2 group">
@@ -318,7 +345,7 @@ export function CampaignsPageContent({ adAccounts }: CampaignsPageContentProps) 
                         <ObjectiveBadge objective={campaign.objective} />
                       </td>
                       <td className="py-3 px-2 text-right text-sm font-medium">
-                        {formatCurrency(campaign.spend, selectedAccountData?.currency || "USD")}
+                        {formatCurrency(campaign.spend, selectedAccountData?.currency || "INR")}
                       </td>
                       <td className="py-3 px-2 text-right text-sm text-muted-foreground">
                         {formatNumber(campaign.impressions)}
@@ -330,7 +357,7 @@ export function CampaignsPageContent({ adAccounts }: CampaignsPageContentProps) 
                         </div>
                       </td>
                       <td className="py-3 px-2 text-right text-sm text-muted-foreground">
-                        {formatCurrency(campaign.costPerResult, selectedAccountData?.currency || "USD")}
+                        {formatCurrency(campaign.costPerResult, selectedAccountData?.currency || "INR")}
                       </td>
                       <td className="py-3 px-2 text-right text-sm">
                         <span className={campaign.roas >= 1 ? "text-emerald-600 font-medium" : "text-muted-foreground"}>

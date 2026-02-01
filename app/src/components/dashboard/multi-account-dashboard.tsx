@@ -78,7 +78,7 @@ export function MultiAccountDashboard({
             results.push({
               accountId: account.id,
               accountName: account.nickname || account.account_name || account.meta_account_id,
-              currency: account.currency || "USD",
+              currency: account.currency || "INR",
               spend: result.data.totals.spend || 0,
               impressions: result.data.totals.impressions || 0,
               clicks: result.data.totals.clicks || 0,
@@ -181,7 +181,7 @@ export function MultiAccountDashboard({
                     <span className="text-xs font-medium">Total Spend</span>
                   </div>
                   <p className="text-xl font-bold text-blue-700 dark:text-blue-300">
-                    {formatCurrency(totals.spend, "USD")}
+                    {formatCurrency(totals.spend, "INR")}
                   </p>
                 </div>
 
@@ -211,7 +211,7 @@ export function MultiAccountDashboard({
                     <span className="text-xs font-medium">Avg CPC</span>
                   </div>
                   <p className="text-xl font-bold text-orange-700 dark:text-orange-300">
-                    {formatCurrency(avgCpc, "USD")}
+                    {formatCurrency(avgCpc, "INR")}
                   </p>
                 </div>
               </div>

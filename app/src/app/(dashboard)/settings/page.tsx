@@ -86,7 +86,7 @@ const mockAccounts: AdAccount[] = [
     nickname: "Main Business Account",
     account_name: "Acme Corp Ads",
     status: "active",
-    currency: "USD",
+    currency: "INR",
     last_synced_at: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
   },
   {
@@ -95,7 +95,7 @@ const mockAccounts: AdAccount[] = [
     nickname: null,
     account_name: "Secondary Campaign",
     status: "active",
-    currency: "USD",
+    currency: "INR",
     last_synced_at: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
   },
   {

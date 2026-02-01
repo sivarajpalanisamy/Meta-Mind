@@ -254,7 +254,7 @@ export function AdSetsPageContent({ adAccounts, campaignId, campaignName }: AdSe
         />
         <MetricCard
           title="Total Spend"
-          value={formatCurrency(totals.spend, selectedAccountData?.currency || "USD")}
+          value={formatCurrency(totals.spend, selectedAccountData?.currency || "INR")}
           icon={DollarSign}
           iconColor="text-purple-600"
           iconBgColor="bg-purple-100 dark:bg-purple-900/30"
@@ -400,7 +400,7 @@ export function AdSetsPageContent({ adAccounts, campaignId, campaignName }: AdSe
                         <StatusBadge status={adSet.status} />
                       </td>
                       <td className="py-3 px-2 text-right text-sm font-medium">
-                        {formatCurrency(adSet.spend, selectedAccountData?.currency || "USD")}
+                        {formatCurrency(adSet.spend, selectedAccountData?.currency || "INR")}
                       </td>
                       <td className="py-3 px-2 text-right text-sm text-muted-foreground">
                         {formatNumber(adSet.impressions)}

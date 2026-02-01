@@ -42,7 +42,7 @@ interface DateComparisonProps {
 export function DateComparison({
   accountId,
   dateRange,
-  currency = "USD",
+  currency = "INR",
 }: DateComparisonProps) {
   const [comparisonData, setComparisonData] = React.useState<ComparisonMetrics | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);

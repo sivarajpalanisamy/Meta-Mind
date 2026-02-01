@@ -170,6 +170,7 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
       .sort((a, b) => b.results - a.results)
       .slice(0, 4)
       .map((c) => ({
+        id: c.id,
         name: c.name,
         value: c.results,
         type: c.resultType || "Results",
@@ -332,7 +333,7 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
               { key: "conversions", name: "Conversions", color: "#10B981" },
             ]}
             height={280}
-            currency={selectedAccountData?.currency || "USD"}
+            currency={selectedAccountData?.currency || "INR"}
           />
         </div>
         <GaugeChart
@@ -389,7 +390,7 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
             adSetId={selectedAdSet.id}
             adSetName={selectedAdSet.name}
             dateRange={dateRange}
-            currency={selectedAccountData?.currency || "USD"}
+            currency={selectedAccountData?.currency || "INR"}
             onBack={() => setSelectedAdSet(null)}
           />
         ) : selectedCampaign ? (
@@ -398,7 +399,7 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
             campaignId={selectedCampaign.id}
             campaignName={selectedCampaign.name}
             dateRange={dateRange}
-            currency={selectedAccountData?.currency || "USD"}
+            currency={selectedAccountData?.currency || "INR"}
             onBack={() => setSelectedCampaign(null)}
             onAdSetClick={(adSet) => setSelectedAdSet(adSet)}
           />

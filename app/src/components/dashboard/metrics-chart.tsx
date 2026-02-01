@@ -29,7 +29,7 @@ interface MetricsChartProps {
 
 export function MetricsChart({
   data,
-  currency = "USD",
+  currency = "INR",
   isLoading = false,
 }: MetricsChartProps) {
   if (isLoading) {

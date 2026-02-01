@@ -4,11 +4,22 @@ import type { SyncScheduleFrequency } from "@/lib/supabase/types";
 
 // Helper to calculate next sync time based on schedule
 function calculateNextSyncTime(
-  schedule: SyncScheduleFrequency,
+  schedule: string,
   timezone: string = "UTC"
 ): Date {
   const now = new Date();
   const nextSync = new Date(now);
+
+  // Check for custom schedule format: custom_X_hours
+  if (schedule.startsWith("custom_")) {
+    const match = schedule.match(/custom_(\d+)_hours/);
+    if (match) {
+      const customHours = parseInt(match[1], 10);
+      nextSync.setHours(nextSync.getHours() + customHours);
+      nextSync.setMinutes(0, 0, 0);
+      return nextSync;
+    }
+  }
 
   switch (schedule) {
     case "hourly":
@@ -127,15 +138,31 @@ export async function PATCH(
 
     // Parse request body
     const body = await request.json();
-    const { syncEnabled, syncSchedule, syncTimezone } = body;
+    const { syncEnabled, syncSchedule, syncTimezone, customDateRange } = body;
 
     // Validate syncSchedule if provided
     const validSchedules: SyncScheduleFrequency[] = ["hourly", "6_hours", "12_hours", "daily"];
-    if (syncSchedule && !validSchedules.includes(syncSchedule)) {
+    const isCustomSchedule = syncSchedule?.startsWith("custom_") && /custom_\d+_hours/.test(syncSchedule);
+
+    if (syncSchedule && !validSchedules.includes(syncSchedule) && !isCustomSchedule) {
       return NextResponse.json(
         { success: false, error: "Invalid sync schedule" },
         { status: 400 }
       );
+    }
+
+    // Validate custom hours range (1-168 hours = 1 week max)
+    if (isCustomSchedule) {
+      const match = syncSchedule.match(/custom_(\d+)_hours/);
+      if (match) {
+        const hours = parseInt(match[1], 10);
+        if (hours < 1 || hours > 168) {
+          return NextResponse.json(
+            { success: false, error: "Custom hours must be between 1 and 168" },
+            { status: 400 }
+          );
+        }
+      }
     }
 
     // Build update object
@@ -156,10 +183,16 @@ export async function PATCH(
     // Calculate next sync time if enabling
     if (syncEnabled && syncSchedule) {
       const nextSyncAt = calculateNextSyncTime(
-        syncSchedule as SyncScheduleFrequency,
+        syncSchedule,
         syncTimezone || "UTC"
       );
       updateData.next_sync_at = nextSyncAt.toISOString();
+    }
+
+    // Store custom date range if provided
+    if (customDateRange) {
+      updateData.custom_sync_start_date = customDateRange.startDate;
+      updateData.custom_sync_end_date = customDateRange.endDate;
     }
 
     // If disabling, clear next_sync_at

@@ -30,7 +30,7 @@ export function KpiCards({
   roas,
   conversions,
   ctr,
-  currency = "USD",
+  currency = "INR",
   trends,
   isLoading = false,
 }: KpiCardsProps) {

@@ -107,7 +107,7 @@ export async function POST(request: Request) {
         access_token: accessToken, // In production, encrypt this
         nickname: nickname || null,
         account_name: accountInfo?.name || verifyData.name,
-        currency: accountInfo?.currency || verifyData.currency || "USD",
+        currency: accountInfo?.currency || verifyData.currency || "INR",
         timezone: accountInfo?.timezone || verifyData.timezone_name || "UTC",
         status: statusMap[verifyData.account_status] || "active",
         auth_method: "manual",

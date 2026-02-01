@@ -69,7 +69,7 @@ export async function GET(
       success: true,
       data: {
         adSets: sortedAdSets,
-        currency: account.currency || "USD",
+        currency: account.currency || "INR",
       },
     });
   } catch (error) {

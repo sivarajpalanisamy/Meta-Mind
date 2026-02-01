@@ -98,7 +98,7 @@ export async function GET(
       success: true,
       data: {
         ads: sortedAds,
-        currency: account.currency || "USD",
+        currency: account.currency || "INR",
       },
     });
   } catch (error) {

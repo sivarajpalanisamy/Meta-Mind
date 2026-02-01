@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       data: {
         id: data.id,
         name: data.name,
-        currency: data.currency || "USD",
+        currency: data.currency || "INR",
         timezone: data.timezone_name || "UTC",
         status: statusMap[data.account_status] || "unknown",
         amount_spent: data.amount_spent ? `${(parseInt(data.amount_spent) / 100).toFixed(2)}` : "0.00",

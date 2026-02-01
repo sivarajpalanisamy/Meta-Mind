@@ -64,7 +64,7 @@ interface CustomTooltipProps {
   currency?: string;
 }
 
-function CustomTooltip({ active, payload, label, currency = "USD" }: CustomTooltipProps) {
+function CustomTooltip({ active, payload, label, currency = "INR" }: CustomTooltipProps) {
   if (!active || !payload || payload.length === 0) {
     return null;
   }
@@ -109,7 +109,7 @@ export function CampaignBarChart({
   title,
   metrics = ["spend", "conversions"],
   height = 280,
-  currency = "USD",
+  currency = "INR",
   maxItems = 5,
   onBarClick,
   showCard = true,
@@ -239,7 +239,7 @@ export function CampaignBarChart({
 // Simplified version for dashboard overview
 export function TopCampaignsChart({
   data,
-  currency = "USD",
+  currency = "INR",
   onCampaignClick,
 }: {
   data: ChartDataItem[];

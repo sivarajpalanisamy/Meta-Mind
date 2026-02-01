@@ -72,7 +72,7 @@ const OBJECTIVE_ICONS: Record<string, React.ElementType> = {
 
 export function CampaignTable({ accountId, dateRange, onCampaignClick }: CampaignTableProps) {
   const [campaigns, setCampaigns] = React.useState<Campaign[]>([]);
-  const [currency, setCurrency] = React.useState("USD");
+  const [currency, setCurrency] = React.useState("INR");
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [sortField, setSortField] = React.useState<SortField>("spend");
@@ -98,7 +98,7 @@ export function CampaignTable({ accountId, dateRange, onCampaignClick }: Campaig
 
       if (result.success) {
         setCampaigns(result.data.campaigns || []);
-        setCurrency(result.data.currency || "USD");
+        setCurrency(result.data.currency || "INR");
       } else {
         setError(result.error || "Failed to fetch campaigns");
         setCampaigns([]);

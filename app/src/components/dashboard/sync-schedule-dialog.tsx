@@ -19,7 +19,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Clock, Loader2, CalendarClock } from "lucide-react";
+import { Clock, Loader2, CalendarClock, Calendar } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { format } from "date-fns";
 import { toast } from "sonner";
 
 interface SyncScheduleDialogProps {
@@ -43,6 +47,7 @@ const SCHEDULE_OPTIONS = [
   { value: "6_hours", label: "Every 6 hours" },
   { value: "12_hours", label: "Every 12 hours" },
   { value: "daily", label: "Once daily" },
+  { value: "custom", label: "Custom time range" },
 ];
 
 const TIMEZONE_OPTIONS = [
@@ -74,6 +79,9 @@ export function SyncScheduleDialog({
   const [syncEnabled, setSyncEnabled] = React.useState(false);
   const [syncSchedule, setSyncSchedule] = React.useState("daily");
   const [syncTimezone, setSyncTimezone] = React.useState("UTC");
+  const [customHours, setCustomHours] = React.useState("2");
+  const [customStartDate, setCustomStartDate] = React.useState<Date | undefined>(undefined);
+  const [customEndDate, setCustomEndDate] = React.useState<Date | undefined>(undefined);
 
   // Fetch current schedule when dialog opens
   React.useEffect(() => {
@@ -105,22 +113,35 @@ export function SyncScheduleDialog({
   async function handleSave() {
     setIsSaving(true);
     try {
+      const payload: Record<string, unknown> = {
+        syncEnabled,
+        syncSchedule: syncSchedule === "custom" ? `custom_${customHours}_hours` : syncSchedule,
+        syncTimezone,
+      };
+
+      // Add custom date range if provided
+      if (syncSchedule === "custom" && customStartDate && customEndDate) {
+        payload.customDateRange = {
+          startDate: customStartDate.toISOString(),
+          endDate: customEndDate.toISOString(),
+        };
+      }
+
       const response = await fetch(`/api/ad-accounts/${accountId}/schedule`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          syncEnabled,
-          syncSchedule,
-          syncTimezone,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const result = await response.json();
 
       if (result.success) {
+        const scheduleLabel = syncSchedule === "custom"
+          ? `Every ${customHours} hours`
+          : SCHEDULE_OPTIONS.find(o => o.value === syncSchedule)?.label;
         toast.success(
           syncEnabled
-            ? `Auto-sync enabled (${SCHEDULE_OPTIONS.find(o => o.value === syncSchedule)?.label})`
+            ? `Auto-sync enabled (${scheduleLabel})`
             : "Auto-sync disabled"
         );
         onScheduleUpdate?.();
@@ -204,6 +225,80 @@ export function SyncScheduleDialog({
                     </SelectContent>
                   </Select>
                 </div>
+
+                {/* Custom Time Range Options */}
+                {syncSchedule === "custom" && (
+                  <div className="space-y-4 rounded-lg border border-border p-4 bg-muted/30">
+                    {/* Custom Hours Interval */}
+                    <div className="space-y-2">
+                      <Label htmlFor="custom-hours">Sync every (hours)</Label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          id="custom-hours"
+                          type="number"
+                          min="1"
+                          max="168"
+                          value={customHours}
+                          onChange={(e) => setCustomHours(e.target.value)}
+                          className="w-24"
+                        />
+                        <span className="text-sm text-muted-foreground">hours</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Set interval between 1-168 hours (1 week max)
+                      </p>
+                    </div>
+
+                    {/* Custom Date Range */}
+                    <div className="space-y-2">
+                      <Label>Data Range (optional)</Label>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        Specify a custom date range for data sync
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className="w-[140px] justify-start text-left font-normal"
+                            >
+                              <Calendar className="mr-2 h-4 w-4" />
+                              {customStartDate ? format(customStartDate, "MMM dd, yyyy") : "Start date"}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <CalendarComponent
+                              mode="single"
+                              selected={customStartDate}
+                              onSelect={setCustomStartDate}
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <span className="text-muted-foreground">to</span>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className="w-[140px] justify-start text-left font-normal"
+                            >
+                              <Calendar className="mr-2 h-4 w-4" />
+                              {customEndDate ? format(customEndDate, "MMM dd, yyyy") : "End date"}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <CalendarComponent
+                              mode="single"
+                              selected={customEndDate}
+                              onSelect={setCustomEndDate}
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Timezone */}
                 <div className="space-y-2">

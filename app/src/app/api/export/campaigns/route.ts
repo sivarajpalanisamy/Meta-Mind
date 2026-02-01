@@ -83,7 +83,7 @@ export async function GET(request: Request) {
           allCampaigns.push({
             accountName: account.nickname || account.account_name || account.meta_account_id,
             accountId: account.meta_account_id,
-            currency: account.currency || "USD",
+            currency: account.currency || "INR",
             ...campaign,
           });
         }

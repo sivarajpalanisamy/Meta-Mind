@@ -57,12 +57,24 @@ function validateAccountId(value: string): string | undefined {
   if (!value.trim()) {
     return "Ad Account ID is required";
   }
-  // Meta Ad Account IDs start with "act_" followed by numbers
-  const pattern = /^act_\d{1,20}$/;
-  if (!pattern.test(value.trim())) {
-    return "Invalid format. Expected: act_123456789";
+  // Accept either just numbers or with act_ prefix
+  const trimmed = value.trim();
+  const numericPattern = /^\d{1,20}$/;
+  const fullPattern = /^act_\d{1,20}$/;
+
+  if (!numericPattern.test(trimmed) && !fullPattern.test(trimmed)) {
+    return "Invalid format. Enter your numeric account ID (e.g., 123456789)";
   }
   return undefined;
+}
+
+// Helper to ensure account ID has act_ prefix
+function formatAccountId(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed.startsWith("act_")) {
+    return trimmed;
+  }
+  return `act_${trimmed}`;
 }
 
 function validateAccessToken(value: string): string | undefined {
@@ -177,7 +189,8 @@ export default function AddAdAccountPage() {
     setAccountInfo(null);
 
     try {
-      const result = await testMetaConnection(accountId.trim(), accessToken.trim());
+      const formattedAccountId = formatAccountId(accountId);
+      const result = await testMetaConnection(formattedAccountId, accessToken.trim());
 
       if (result.success && result.data) {
         setConnectionState("success");
@@ -204,13 +217,14 @@ export default function AddAdAccountPage() {
     setIsSaving(true);
 
     try {
+      const formattedAccountId = formatAccountId(accountId);
       const response = await fetch("/api/ad-accounts", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          accountId: accountId.trim(),
+          accountId: formattedAccountId,
           accessToken: accessToken.trim(),
           nickname: nickname.trim() || null,
           accountInfo: accountInfo,
@@ -320,7 +334,7 @@ export default function AddAdAccountPage() {
                   <Input
                     id="accountId"
                     type="text"
-                    placeholder="act_123456789"
+                    placeholder="123456789"
                     className={`h-11 pl-10 rounded-lg font-mono ${
                       errors.accountId
                         ? "border-destructive focus-visible:ring-destructive/20"
@@ -350,7 +364,7 @@ export default function AddAdAccountPage() {
                     className="text-xs text-muted-foreground flex items-center gap-1"
                   >
                     <Info className="h-3 w-3" />
-                    Format: act_ followed by numbers (e.g., act_123456789)
+                    Enter your numeric account ID (e.g., 123456789) - we&apos;ll add the act_ prefix automatically
                   </p>
                 )}
               </div>
@@ -621,11 +635,7 @@ export default function AddAdAccountPage() {
                     <li className="flex items-start gap-2">
                       <ChevronRight className="h-4 w-4 mt-0.5 text-primary shrink-0" />
                       <span>
-                        Verify your Ad Account ID starts with{" "}
-                        <code className="px-1 py-0.5 bg-muted rounded text-xs font-mono">
-                          act_
-                        </code>{" "}
-                        followed by numbers
+                        Verify your Ad Account ID is correct - you can find it in your Meta Business Manager
                       </span>
                     </li>
                     <li className="flex items-start gap-2">

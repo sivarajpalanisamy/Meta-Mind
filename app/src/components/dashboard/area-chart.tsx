@@ -41,7 +41,7 @@ export function AreaChart({
   dataKeys,
   height = 300,
   showGrid = true,
-  currency = "USD",
+  currency = "INR",
   yAxisFormatter,
 }: AreaChartProps) {
   const [activeKeys, setActiveKeys] = React.useState<string[]>(
