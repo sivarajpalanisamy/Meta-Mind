@@ -110,18 +110,26 @@ export function DonutChart({
 
         {/* Legend */}
         {showLegend && (
-          <div className="flex flex-wrap justify-center gap-3 mt-4">
-            {data.map((item, index) => (
-              <div key={item.name} className="flex items-center gap-1.5">
-                <div
-                  className="w-2.5 h-2.5 rounded-full"
-                  style={{
-                    backgroundColor: item.color || COLORS[index % COLORS.length],
-                  }}
-                />
-                <span className="text-xs text-muted-foreground">{item.name}</span>
-              </div>
-            ))}
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 mt-4">
+            {data.map((item, index) => {
+              const percentage = total > 0 ? ((item.value / total) * 100).toFixed(0) : 0;
+              return (
+                <div key={item.name} className="flex items-center gap-1.5">
+                  <div
+                    className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                    style={{
+                      backgroundColor: item.color || COLORS[index % COLORS.length],
+                    }}
+                  />
+                  <span className="text-xs text-muted-foreground truncate max-w-[100px]" title={item.name}>
+                    {item.name}
+                  </span>
+                  <span className="text-xs font-medium text-foreground">
+                    {percentage}%
+                  </span>
+                </div>
+              );
+            })}
           </div>
         )}
       </CardContent>

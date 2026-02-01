@@ -2,25 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  DollarSign,
-  BarChart3,
-  Eye,
-  MousePointerClick,
-  Target,
-  Percent,
-  Plus,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 // New Salytics-style components
-import { HeroKpiCard } from "./hero-kpi-card";
-import { MetricCard } from "./metric-card";
+import { TopMetricsSection } from "./top-metrics-section";
 import { GaugeChart } from "./gauge-chart";
-import { DonutChart } from "./donut-chart";
-import { HorizontalBarChart } from "./horizontal-bar-chart";
+import { SpendByObjectiveCard } from "./spend-by-objective-card";
+import { ResultsByCampaignCard } from "./results-by-campaign-card";
+import { TopCampaignsCard } from "./top-campaigns-card";
 import { AreaChart } from "./area-chart";
 
 // Existing components
@@ -53,21 +45,25 @@ interface MetricsData {
     conversions: number;
     ctr: number;
     cpc: number;
+    cpa: number;
     roas: number;
     reach: number;
   };
   trends: {
     spend: number;
     impressions: number;
+    reach: number;
     clicks: number;
     conversions: number;
     ctr: number;
+    cpa: number;
     roas: number;
   };
   daily: Array<{
     date: string;
     spend: number;
     impressions: number;
+    reach: number;
     clicks: number;
     conversions: number;
     roas: number;
@@ -78,7 +74,12 @@ interface CampaignData {
   id: string;
   name: string;
   spend: number;
+  impressions: number;
+  reach: number;
   objective: string;
+  results: number;
+  resultType: string;
+  costPerResult: number;
 }
 
 export function DashboardContent({ adAccounts, userEmail }: DashboardContentProps) {
@@ -148,24 +149,44 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
     ? Math.min(100, Math.max(0, (metricsData.totals.roas / 2) * 100))
     : 0;
 
-  // Prepare data for charts
-  const topCampaigns = campaigns
-    .sort((a, b) => b.spend - a.spend)
+  // Prepare data for charts - filter out zero spend
+  const activeCampaigns = campaigns.filter((c) => c.spend > 0);
+
+  const topCampaignsByResults = activeCampaigns
+    .filter((c) => c.results > 0)
+    .sort((a, b) => b.results - a.results)
     .slice(0, 5)
     .map((c) => ({
       id: c.id,
       name: c.name,
-      value: c.spend,
-      formattedValue: formatCurrency(c.spend, selectedAccountData?.currency || "USD"),
+      value: c.results,
+      formattedValue: `${c.results} ${c.resultType || "results"}`,
     }));
+
+  // Results by Campaign - for the results card
+  const resultsByCampaign = React.useMemo(() => {
+    return activeCampaigns
+      .filter((c) => c.results > 0)
+      .sort((a, b) => b.results - a.results)
+      .slice(0, 4)
+      .map((c) => ({
+        name: c.name,
+        value: c.results,
+        type: c.resultType || "Results",
+      }));
+  }, [activeCampaigns]);
 
   const objectiveData = React.useMemo(() => {
     const grouped: Record<string, number> = {};
-    campaigns.forEach((c) => {
+    activeCampaigns.forEach((c) => {
       grouped[c.objective] = (grouped[c.objective] || 0) + c.spend;
     });
-    return Object.entries(grouped).map(([name, value]) => ({ name, value }));
-  }, [campaigns]);
+    // Filter out zero values and sort by spend
+    return Object.entries(grouped)
+      .filter(([, value]) => value > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, value]) => ({ name, value }));
+  }, [activeCampaigns]);
 
   if (adAccounts.length === 0) {
     return (
@@ -194,110 +215,111 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* Controls Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        {/* Account Selector */}
-        <div className="flex items-center gap-3">
-          <select
-            value={selectedAccount || ""}
-            onChange={(e) => setSelectedAccount(e.target.value)}
-            className="h-10 px-4 rounded-xl border border-input bg-card text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring shadow-sm"
-          >
-            {adAccounts.map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.nickname || account.account_name || account.meta_account_id}
-              </option>
-            ))}
-          </select>
+      {/* Header Controls */}
+      <div className="flex flex-col gap-4 p-4 bg-card rounded-xl border border-border/50 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          {/* Account Selector & Sync */}
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 p-1 pr-3 bg-muted/50 rounded-lg border border-border/50">
+              <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center">
+                <svg
+                  className="h-4 w-4 text-primary"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z" />
+                </svg>
+              </div>
+              <select
+                value={selectedAccount || ""}
+                onChange={(e) => setSelectedAccount(e.target.value)}
+                className="h-8 bg-transparent text-sm font-medium focus:outline-none cursor-pointer min-w-[140px]"
+              >
+                {adAccounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.nickname || account.account_name || account.meta_account_id}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {selectedAccount && (
-            <SyncButton
-              accountId={selectedAccount}
-              lastSyncedAt={selectedAccountData?.last_synced_at}
-              onSyncComplete={fetchMetrics}
-            />
-          )}
+            {selectedAccount && (
+              <SyncButton
+                accountId={selectedAccount}
+                lastSyncedAt={selectedAccountData?.last_synced_at}
+                onSyncComplete={fetchMetrics}
+              />
+            )}
+
+            {/* Last synced indicator */}
+            {selectedAccountData?.last_synced_at && (
+              <span className="text-xs text-muted-foreground hidden md:inline">
+                Last sync: {new Date(selectedAccountData.last_synced_at).toLocaleString("en-IN", {
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            )}
+          </div>
+
+          {/* Date Range & Add Account */}
+          <div className="flex items-center gap-2">
+            <DateRangePicker value={dateRange} onChange={setDateRange} />
+            <Link href="/accounts/add">
+              <Button variant="outline" size="sm" className="h-9 rounded-lg border-border/50">
+                <Plus className="h-4 w-4 mr-1.5" />
+                <span className="hidden sm:inline">Add Account</span>
+                <span className="sm:hidden">Add</span>
+              </Button>
+            </Link>
+          </div>
         </div>
-
-        {/* Date Range & Add Account */}
-        <div className="flex items-center gap-3">
-          <DateRangePicker value={dateRange} onChange={setDateRange} />
-          <Link href="/accounts/add">
-            <Button variant="outline" size="sm" className="rounded-xl">
-              <Plus className="h-4 w-4 mr-1" />
-              Add
-            </Button>
-          </Link>
-        </div>
       </div>
 
-      {/* Hero KPI Cards - 2 column */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <HeroKpiCard
-          title="Total Spend"
-          value={formatCurrency(metricsData?.totals.spend || 0, selectedAccountData?.currency || "USD")}
-          subtitle={`${campaigns.length} active campaigns`}
-          trend={
-            metricsData?.trends.spend !== undefined
-              ? { value: metricsData.trends.spend, label: "vs prev period" }
-              : undefined
-          }
-          icon={<DollarSign className="h-5 w-5 text-white" />}
-          variant="primary"
-        />
-        <HeroKpiCard
-          title="Return on Ad Spend"
-          value={`${(metricsData?.totals.roas || 0).toFixed(2)}x`}
-          subtitle="Revenue / Ad Spend"
-          trend={
-            metricsData?.trends.roas !== undefined
-              ? { value: metricsData.trends.roas, label: "vs prev period" }
-              : undefined
-          }
-          icon={<BarChart3 className="h-5 w-5 text-white" />}
-          variant="success"
-        />
-      </div>
-
-      {/* Secondary KPI Cards - 4 column */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <MetricCard
-          title="Impressions"
-          value={formatNumber(metricsData?.totals.impressions || 0)}
-          change={metricsData?.trends.impressions}
-          icon={Eye}
-          iconColor="text-blue-600"
-          iconBgColor="bg-blue-100 dark:bg-blue-900/30"
-          isLoading={isLoading}
-        />
-        <MetricCard
-          title="Clicks"
-          value={formatNumber(metricsData?.totals.clicks || 0)}
-          change={metricsData?.trends.clicks}
-          icon={MousePointerClick}
-          iconColor="text-purple-600"
-          iconBgColor="bg-purple-100 dark:bg-purple-900/30"
-          isLoading={isLoading}
-        />
-        <MetricCard
-          title="CTR"
-          value={`${(metricsData?.totals.ctr || 0).toFixed(2)}%`}
-          change={metricsData?.trends.ctr}
-          icon={Percent}
-          iconColor="text-orange-600"
-          iconBgColor="bg-orange-100 dark:bg-orange-900/30"
-          isLoading={isLoading}
-        />
-        <MetricCard
-          title="Conversions"
-          value={formatNumber(metricsData?.totals.conversions || 0)}
-          change={metricsData?.trends.conversions}
-          icon={Target}
-          iconColor="text-emerald-600"
-          iconBgColor="bg-emerald-100 dark:bg-emerald-900/30"
-          isLoading={isLoading}
-        />
-      </div>
+      {/* Top Metrics Section - 5 KPI Cards */}
+      {/* Use campaign-aggregated data for Results to match Campaign Performance table */}
+      <TopMetricsSection
+        metricsData={
+          metricsData
+            ? {
+                totals: {
+                  spend: campaigns.reduce((sum, c) => sum + c.spend, 0) || metricsData.totals.spend,
+                  impressions: campaigns.reduce((sum, c) => sum + c.impressions, 0) || metricsData.totals.impressions,
+                  reach: campaigns.reduce((sum, c) => sum + c.reach, 0) || metricsData.totals.reach,
+                  // Use campaign-aggregated results to match Campaign Performance table
+                  results: campaigns.reduce((sum, c) => sum + c.results, 0),
+                  costPerResult: (() => {
+                    const totalResults = campaigns.reduce((sum, c) => sum + c.results, 0);
+                    const totalSpend = campaigns.reduce((sum, c) => sum + c.spend, 0);
+                    return totalResults > 0 ? totalSpend / totalResults : 0;
+                  })(),
+                },
+                trends: {
+                  spend: metricsData.trends.spend,
+                  impressions: metricsData.trends.impressions,
+                  reach: metricsData.trends.reach || 0,
+                  results: metricsData.trends.conversions,
+                  costPerResult: metricsData.trends.cpa || 0,
+                },
+                daily: metricsData.daily.map((d) => ({
+                  date: d.date,
+                  spend: d.spend,
+                  impressions: d.impressions,
+                  reach: d.reach || 0,
+                  results: d.conversions,
+                  costPerResult: d.conversions > 0 ? d.spend / d.conversions : 0,
+                })),
+              }
+            : null
+        }
+        dateRange={dateRange}
+        currency={selectedAccountData?.currency || "INR"}
+        budget={{ amount: 60000, currency: selectedAccountData?.currency || "INR" }}
+        target={{ costPerResult: 15, currency: selectedAccountData?.currency || "INR" }}
+        isLoading={isLoading}
+      />
 
       {/* Charts Row - Area Chart + Gauge */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -318,36 +340,44 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
           label="Win Rate"
           sublabel="ROAS > 1x"
           colorScheme="blue"
-          size="lg"
+          size="md"
           title="Campaign Success"
+          icon="trophy"
         />
       </div>
 
-      {/* Distribution Charts Row */}
+      {/* Distribution Cards Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <DonutChart
-          title="Spend by Objective"
-          data={objectiveData}
-          centerValue={campaigns.length.toString()}
-          centerLabel="campaigns"
-          height={200}
+        <SpendByObjectiveCard
+          items={objectiveData.map((item) => ({
+            name: item.name,
+            value: item.value,
+            formattedValue: formatCurrency(item.value, selectedAccountData?.currency || "INR"),
+            campaignCount: activeCampaigns.filter((c) => c.objective === item.name).length,
+          }))}
+          totalFormatted={formatCurrency(
+            activeCampaigns.reduce((sum, c) => sum + c.spend, 0),
+            selectedAccountData?.currency || "INR"
+          )}
+          emptyMessage="No active campaigns"
         />
-        <DonutChart
-          title="Platform Distribution"
-          data={[
-            { name: "Facebook", value: 45, color: "#1877F2" },
-            { name: "Instagram", value: 35, color: "#E4405F" },
-            { name: "Messenger", value: 15, color: "#0084FF" },
-            { name: "Audience Network", value: 5, color: "#6B7280" },
-          ]}
-          height={200}
+        <ResultsByCampaignCard
+          items={resultsByCampaign}
+          emptyMessage="No results yet"
+          maxItems={4}
         />
-        <HorizontalBarChart
-          title="Top Campaigns"
-          data={topCampaigns}
-          maxItems={5}
-          valueFormatter={(v) => formatCurrency(v, selectedAccountData?.currency || "USD")}
+        <TopCampaignsCard
+          items={topCampaignsByResults.map((c) => ({
+            id: c.id,
+            name: c.name,
+            value: c.value,
+            formattedValue: c.formattedValue,
+          }))}
           onItemClick={(item) => setSelectedCampaign({ id: item.id, name: item.name })}
+          totalFormatted={`${activeCampaigns.reduce((sum, c) => sum + c.results, 0)} total`}
+          emptyMessage="No campaigns with results"
+          title="Top Campaigns by Results"
+          valueLabel="Results"
         />
       </div>
 

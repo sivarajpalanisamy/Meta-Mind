@@ -47,9 +47,13 @@ export async function GET(
     // Apply date filters
     if (startDate && endDate) {
       query = query.gte("date", startDate).lte("date", endDate);
+    } else if (days === "maximum") {
+      // Fetch all available data (no date filter)
+      // Just limit to reasonable amount for performance
+      query = query.limit(365);
     } else {
       // Default to last N days
-      const daysNum = parseInt(days);
+      const daysNum = parseInt(days) || 30;
       const fromDate = new Date();
       fromDate.setDate(fromDate.getDate() - daysNum);
       query = query.gte("date", fromDate.toISOString().split("T")[0]);
@@ -170,10 +174,12 @@ function calculateTrends(
   return {
     spend: calcChange(current.spend, previous.spend),
     impressions: calcChange(current.impressions, previous.impressions),
+    reach: calcChange(current.reach, previous.reach),
     clicks: calcChange(current.clicks, previous.clicks),
     conversions: calcChange(current.conversions, previous.conversions),
     ctr: calcChange(current.ctr, previous.ctr),
     cpc: calcChange(current.cpc, previous.cpc),
+    cpa: calcChange(current.cpa, previous.cpa),
     roas: calcChange(current.roas, previous.roas),
   };
 }

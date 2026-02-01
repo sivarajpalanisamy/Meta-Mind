@@ -97,9 +97,31 @@ export interface AdWithMetrics {
   roas: number;
 }
 
+export interface AgeBreakdownItem {
+  range: string;
+  impressions: number;
+  clicks: number;
+  spend: number;
+  percentage: number;
+}
+
+export interface GenderBreakdownItem {
+  gender: string;
+  impressions: number;
+  clicks: number;
+  spend: number;
+  percentage: number;
+}
+
 export interface AudienceBreakdown {
-  age: Array<{ range: string; impressions: number; clicks: number; spend: number; percentage: number }>;
-  gender: Array<{ gender: string; impressions: number; clicks: number; spend: number; percentage: number }>;
+  age: AgeBreakdownItem[];
+  gender: GenderBreakdownItem[];
+}
+
+export interface AgeByGenderBreakdown {
+  male: AgeBreakdownItem[];
+  female: AgeBreakdownItem[];
+  unknown: AgeBreakdownItem[];
 }
 
 export interface PlacementBreakdown {
@@ -219,18 +241,30 @@ export function parseMetaInsights(insights: MetaInsight[]): ParsedMetrics[] {
 }
 
 /**
- * Extract conversions from Meta actions array
- * Looks for purchase, lead, or complete_registration actions
+ * Extract conversions/results from Meta actions array
+ * Includes: purchases, leads, registrations, messaging conversations
  */
 function getConversions(
   actions?: Array<{ action_type: string; value: string }>
 ): number {
   if (!actions) return 0;
 
+  // Use partial match strings to catch all variants
+  // E.g., "messaging_conversation_started_7d" matches both
+  // "onsite_conversion.messaging_conversation_started_7d" and "messaging_conversation_started_7d"
   const conversionTypes = [
+    // Messaging (most common for Meta ads in India) - partial match
+    "messaging_conversation_started_7d",
+    "messaging_first_reply",
+    "messaging_conversations",
+    "on_facebook_messaging",
+    // Lead generation
+    "leadgen.other",
+    "leadgen",
+    "lead",
+    // Purchases & conversions
     "purchase",
     "omni_purchase",
-    "lead",
     "complete_registration",
     "add_to_cart",
     "initiate_checkout",
@@ -357,6 +391,7 @@ export async function fetchCampaignsWithInsights(
 
 /**
  * Extract results based on campaign objective
+ * Uses objective-based priority and falls back to highest-value result
  */
 function getResultsFromInsights(
   actions?: Array<{ action_type: string; value: string }>,
@@ -367,60 +402,125 @@ function getResultsFromInsights(
     return { results: 0, resultType: "N/A", costPerResult: 0 };
   }
 
-  // Priority order for result types based on common objectives
-  const resultTypePriority = [
-    // Lead generation
-    { type: "leadgen.other", label: "Leads" },
-    { type: "lead", label: "Leads" },
-    { type: "leadgen", label: "Leads" },
-    // Messaging
-    { type: "onsite_conversion.messaging_conversation_started_7d", label: "Conversations" },
-    { type: "onsite_conversion.messaging_first_reply", label: "Messages" },
-    // Conversions
-    { type: "purchase", label: "Purchases" },
-    { type: "omni_purchase", label: "Purchases" },
-    { type: "complete_registration", label: "Registrations" },
-    { type: "add_to_cart", label: "Add to Cart" },
-    { type: "initiate_checkout", label: "Checkouts" },
-    // Engagement
-    { type: "post_engagement", label: "Engagements" },
-    { type: "page_engagement", label: "Page Engagements" },
-    { type: "video_view", label: "Video Views" },
-    { type: "link_click", label: "Link Clicks" },
-    { type: "landing_page_view", label: "Landing Page Views" },
+  // Log all action types for debugging (only in development)
+  if (process.env.NODE_ENV === "development") {
+    console.log("[Meta API] Actions received:", actions.map(a => `${a.action_type}: ${a.value}`).join(", "));
+  }
+
+  // Define result type configurations with their action patterns
+  const resultTypeConfigs = [
+    { type: "messaging_conversation_started_7d", label: "Conversations", category: "messaging" },
+    { type: "messaging_first_reply", label: "Messages", category: "messaging" },
+    { type: "messaging_conversations", label: "Conversations", category: "messaging" },
+    { type: "on_facebook_messaging", label: "Messages", category: "messaging" },
+    { type: "leadgen.other", label: "Leads", category: "leads" },
+    { type: "lead", label: "Leads", category: "leads" },
+    { type: "leadgen", label: "Leads", category: "leads" },
+    { type: "purchase", label: "Purchases", category: "sales" },
+    { type: "omni_purchase", label: "Purchases", category: "sales" },
+    { type: "complete_registration", label: "Registrations", category: "conversions" },
+    { type: "add_to_cart", label: "Add to Cart", category: "conversions" },
+    { type: "initiate_checkout", label: "Checkouts", category: "conversions" },
+    { type: "post_engagement", label: "Engagements", category: "engagement" },
+    { type: "page_engagement", label: "Page Engagements", category: "engagement" },
+    { type: "video_view", label: "Video Views", category: "engagement" },
+    { type: "link_click", label: "Link Clicks", category: "traffic" },
+    { type: "landing_page_view", label: "Landing Page Views", category: "traffic" },
   ];
 
-  // Find the best matching result type
-  for (const priority of resultTypePriority) {
-    const action = actions.find(a => a.action_type.includes(priority.type));
+  // Map objectives to preferred result categories (in priority order)
+  // For OUTCOME_ENGAGEMENT, messaging is primary since most engagement campaigns
+  // in Meta are optimized for messaging conversations
+  const objectiveCategoryMap: Record<string, string[]> = {
+    "OUTCOME_ENGAGEMENT": ["messaging"],  // Messaging first for engagement campaigns
+    "OUTCOME_LEADS": ["leads"],
+    "OUTCOME_SALES": ["sales", "conversions"],
+    "OUTCOME_TRAFFIC": ["traffic"],
+    "MESSAGES": ["messaging"],
+    "LEAD_GENERATION": ["leads"],
+    "CONVERSIONS": ["sales", "conversions"],
+    "POST_ENGAGEMENT": ["engagement"],
+    "LINK_CLICKS": ["traffic"],
+  };
+
+  // Get all matching results with their values
+  const matchedResults: Array<{
+    type: string;
+    label: string;
+    category: string;
+    results: number;
+    costPerResult: number;
+  }> = [];
+
+  for (const config of resultTypeConfigs) {
+    const action = actions.find(a => a.action_type.includes(config.type));
     if (action) {
       const results = parseInt(action.value) || 0;
-
-      // Find cost per result
-      let costPerResult = 0;
-      if (costPerAction) {
-        const costAction = costPerAction.find(c => c.action_type.includes(priority.type));
-        if (costAction) {
-          costPerResult = parseFloat(costAction.value) || 0;
+      if (results > 0) {
+        let costPerResult = 0;
+        if (costPerAction) {
+          const costAction = costPerAction.find(c => c.action_type.includes(config.type));
+          if (costAction) {
+            costPerResult = parseFloat(costAction.value) || 0;
+          }
         }
+        matchedResults.push({
+          type: config.type,
+          label: config.label,
+          category: config.category,
+          results,
+          costPerResult,
+        });
       }
-
-      return { results, resultType: priority.label, costPerResult };
     }
   }
 
-  // Fallback: use first action type
-  const firstAction = actions[0];
-  const results = parseInt(firstAction.value) || 0;
-  const resultType = formatActionType(firstAction.action_type);
+  if (matchedResults.length === 0) {
+    // Fallback: use first action type
+    const firstAction = actions[0];
+    const results = parseInt(firstAction.value) || 0;
+    const resultType = formatActionType(firstAction.action_type);
 
-  let costPerResult = 0;
-  if (costPerAction && costPerAction.length > 0) {
-    const costAction = costPerAction.find(c => c.action_type === firstAction.action_type);
-    costPerResult = costAction ? parseFloat(costAction.value) || 0 : 0;
+    let costPerResult = 0;
+    if (costPerAction && costPerAction.length > 0) {
+      const costAction = costPerAction.find(c => c.action_type === firstAction.action_type);
+      costPerResult = costAction ? parseFloat(costAction.value) || 0 : 0;
+    }
+
+    return { results, resultType, costPerResult };
   }
 
-  return { results, resultType, costPerResult };
+  // If we have an objective, prioritize results matching that objective's category
+  if (objective) {
+    const preferredCategories = objectiveCategoryMap[objective];
+    if (preferredCategories) {
+      const objectiveMatches = matchedResults.filter(r =>
+        preferredCategories.includes(r.category)
+      );
+
+      if (objectiveMatches.length > 0) {
+        // Return the highest value result within the preferred categories
+        const best = objectiveMatches.reduce((a, b) => a.results > b.results ? a : b);
+        return { results: best.results, resultType: best.label, costPerResult: best.costPerResult };
+      }
+    }
+  }
+
+  // Fallback: prefer messaging/leads over engagement metrics, then highest count
+  // This matches Meta's behavior of showing conversion-focused results
+  const priorityCategories = ["messaging", "leads", "sales", "conversions", "traffic", "engagement"];
+
+  for (const category of priorityCategories) {
+    const categoryResults = matchedResults.filter(r => r.category === category);
+    if (categoryResults.length > 0) {
+      const best = categoryResults.reduce((a, b) => a.results > b.results ? a : b);
+      return { results: best.results, resultType: best.label, costPerResult: best.costPerResult };
+    }
+  }
+
+  // Final fallback: highest count
+  const best = matchedResults.reduce((a, b) => a.results > b.results ? a : b);
+  return { results: best.results, resultType: best.label, costPerResult: best.costPerResult };
 }
 
 /**
@@ -439,8 +539,11 @@ function formatActionType(actionType: string): string {
     "add_to_cart": "Add to Cart",
     "initiate_checkout": "Checkouts",
     "complete_registration": "Registrations",
-    "onsite_conversion.messaging_conversation_started_7d": "Conversations",
-    "onsite_conversion.messaging_first_reply": "Messages",
+    // Messaging - all variants
+    "messaging_conversation_started_7d": "Conversations",
+    "messaging_first_reply": "Messages",
+    "messaging_conversations": "Conversations",
+    "on_facebook_messaging": "Messages",
   };
 
   // Check for partial matches
@@ -481,7 +584,28 @@ function getConversionsFromActions(
   actions?: Array<{ action_type: string; value: string }>
 ): number {
   if (!actions) return 0;
-  const conversionTypes = ["purchase", "omni_purchase", "lead", "complete_registration"];
+
+  // Conversion types to match - use partial strings to catch all variants
+  // E.g., "messaging_conversation_started_7d" matches both
+  // "onsite_conversion.messaging_conversation_started_7d" and "messaging_conversation_started_7d"
+  const conversionTypes = [
+    // Messaging (most common for Meta ads in India) - partial match
+    "messaging_conversation_started_7d",
+    "messaging_first_reply",
+    "messaging_conversations",
+    "on_facebook_messaging",
+    // Lead generation
+    "leadgen.other",
+    "leadgen",
+    "lead",
+    // Purchases & conversions
+    "purchase",
+    "omni_purchase",
+    "complete_registration",
+    "add_to_cart",
+    "initiate_checkout",
+  ];
+
   let total = 0;
   for (const action of actions) {
     if (conversionTypes.some((type) => action.action_type.includes(type))) {
@@ -731,6 +855,81 @@ export async function fetchAudienceBreakdown(
     };
   } catch (error) {
     console.error("Error fetching audience breakdown:", error);
+    return {
+      success: false,
+      error: "Network error. Please try again.",
+    };
+  }
+}
+
+/**
+ * Fetch age breakdown by gender for an ad
+ * Uses combined breakdowns=age,gender to get cross-tabulated data
+ */
+export async function fetchAgeByGenderBreakdown(
+  adId: string,
+  accessToken: string,
+  datePreset: string = "last_30d"
+): Promise<{ success: boolean; data?: AgeByGenderBreakdown; error?: string }> {
+  try {
+    const fields = "spend,impressions,clicks";
+
+    // Fetch combined age+gender breakdown
+    const url = `${META_GRAPH_API_URL}/${adId}/insights?fields=${fields}&breakdowns=age,gender&date_preset=${datePreset}&access_token=${accessToken}`;
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (data.error) {
+      return {
+        success: false,
+        error: getErrorMessage(data.error),
+      };
+    }
+
+    // Group data by gender
+    const maleData: Array<{ age: string; impressions: number; clicks: number; spend: number }> = [];
+    const femaleData: Array<{ age: string; impressions: number; clicks: number; spend: number }> = [];
+    const unknownData: Array<{ age: string; impressions: number; clicks: number; spend: number }> = [];
+
+    for (const item of data.data || []) {
+      const entry = {
+        age: item.age,
+        impressions: parseInt(item.impressions) || 0,
+        clicks: parseInt(item.clicks) || 0,
+        spend: parseFloat(item.spend) || 0,
+      };
+
+      if (item.gender === "male") {
+        maleData.push(entry);
+      } else if (item.gender === "female") {
+        femaleData.push(entry);
+      } else {
+        unknownData.push(entry);
+      }
+    }
+
+    // Calculate percentages within each gender
+    const processGenderData = (items: typeof maleData) => {
+      const totalImpressions = items.reduce((sum, d) => sum + d.impressions, 0);
+      return items.map(d => ({
+        range: d.age,
+        impressions: d.impressions,
+        clicks: d.clicks,
+        spend: d.spend,
+        percentage: totalImpressions > 0 ? (d.impressions / totalImpressions) * 100 : 0,
+      }));
+    };
+
+    return {
+      success: true,
+      data: {
+        male: processGenderData(maleData),
+        female: processGenderData(femaleData),
+        unknown: processGenderData(unknownData),
+      },
+    };
+  } catch (error) {
+    console.error("Error fetching age by gender breakdown:", error);
     return {
       success: false,
       error: "Network error. Please try again.",

@@ -8,10 +8,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import {
   ChevronUp,
   ChevronDown,
-  ArrowUpDown,
   Image as ImageIcon,
   TrendingUp,
   TrendingDown,
@@ -22,8 +23,12 @@ import {
   Smartphone,
   BarChart3,
   Loader2,
-  ExternalLink,
+  Eye,
+  MousePointerClick,
+  Target,
+  DollarSign,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Ad {
   id: string;
@@ -177,149 +182,95 @@ export function AdsTable({
   }, [ads, sortField, sortDirection]);
 
   return (
-    <Card className="border-0 shadow-card rounded-xl">
-      <CardHeader className="pb-3">
+    <Card className="border-0 shadow-sm">
+      <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="sm"
               onClick={onBack}
-              className="h-8 w-8 p-0"
+              className="h-8 w-8 p-0 hover:bg-muted"
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <div className="flex items-center gap-2">
-              <ImageIcon className="h-5 w-5 text-pink-600" />
+              <div className="h-8 w-8 rounded-lg bg-pink-500/10 flex items-center justify-center">
+                <ImageIcon className="h-4 w-4 text-pink-600" />
+              </div>
               <div>
-                <CardTitle className="text-lg font-semibold">Ads & Creatives</CardTitle>
-                <p className="text-xs text-muted-foreground">{adSetName}</p>
+                <CardTitle className="text-base font-semibold">Ads & Creatives</CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  {adSetName} · {ads.length} ads
+                </p>
               </div>
             </div>
           </div>
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={fetchAds}
             disabled={isLoading}
+            className="h-8"
           >
-            <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", isLoading && "animate-spin")} />
+            Refresh
           </Button>
         </div>
       </CardHeader>
-      <CardContent>
+
+      <CardContent className="pt-0">
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="animate-pulse flex items-center gap-4 py-3">
-                <div className="h-12 w-12 bg-muted rounded" />
-                <div className="h-4 w-1/4 bg-muted rounded" />
-                <div className="h-4 w-16 bg-muted rounded" />
+              <div key={i} className="animate-pulse p-4 rounded-lg border border-border/50">
+                <div className="flex items-center gap-4">
+                  <div className="h-16 w-16 bg-muted rounded-lg" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-1/3 bg-muted rounded" />
+                    <div className="h-3 w-1/2 bg-muted rounded" />
+                  </div>
+                  <div className="hidden md:flex items-center gap-6">
+                    <div className="h-8 w-16 bg-muted rounded" />
+                    <div className="h-8 w-16 bg-muted rounded" />
+                    <div className="h-8 w-16 bg-muted rounded" />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         ) : error ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <p>{error}</p>
-            <Button variant="outline" size="sm" onClick={fetchAds} className="mt-4">
+          <div className="text-center py-12">
+            <div className="h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-3">
+              <ImageIcon className="h-6 w-6 text-destructive" />
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">{error}</p>
+            <Button variant="outline" size="sm" onClick={fetchAds}>
               Try Again
             </Button>
           </div>
         ) : ads.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <ImageIcon className="h-8 w-8 mx-auto mb-2 opacity-50" />
-            <p>No ads found for this ad set.</p>
+          <div className="text-center py-12">
+            <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
+              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <p className="text-sm font-medium mb-1">No ads found</p>
+            <p className="text-xs text-muted-foreground">
+              This ad set doesn't have any ads
+            </p>
           </div>
         ) : (
           <div className="space-y-3">
             {sortedAds.map((ad) => (
-              <div key={ad.id} className="border border-border/50 rounded-lg overflow-hidden">
-                {/* Ad Row */}
-                <div
-                  className={`flex items-center gap-4 p-4 hover:bg-muted/30 transition-colors cursor-pointer ${
-                    expandedAdId === ad.id ? "bg-muted/50" : ""
-                  }`}
-                  onClick={() => handleExpandAd(ad.id)}
-                >
-                  {/* Thumbnail */}
-                  <div className="w-16 h-16 rounded-lg bg-muted flex-shrink-0 overflow-hidden">
-                    {ad.creative.thumbnailUrl ? (
-                      <img
-                        src={ad.creative.thumbnailUrl}
-                        alt={ad.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ImageIcon className="h-6 w-6 text-muted-foreground" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Ad Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium text-sm truncate">{ad.name}</p>
-                      <StatusBadge status={ad.status} />
-                    </div>
-                    {ad.creative.title && (
-                      <p className="text-xs text-muted-foreground truncate mt-1">
-                        {ad.creative.title}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Metrics */}
-                  <div className="hidden md:flex items-center gap-6 text-sm">
-                    <div className="text-right">
-                      <p className="text-xs text-muted-foreground">Spend</p>
-                      <p className="font-medium">{formatCurrency(ad.spend, currency)}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-muted-foreground">Impr.</p>
-                      <p className="font-medium">{formatNumber(ad.impressions)}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-muted-foreground">CTR</p>
-                      <p className={`font-medium ${ad.ctr > 1 ? "text-green-600" : ""}`}>
-                        {ad.ctr.toFixed(2)}%
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-muted-foreground">ROAS</p>
-                      <RoasBadge value={ad.roas} />
-                    </div>
-                  </div>
-
-                  <ChevronDown
-                    className={`h-5 w-5 text-muted-foreground transition-transform ${
-                      expandedAdId === ad.id ? "rotate-180" : ""
-                    }`}
-                  />
-                </div>
-
-                {/* Expanded Creative Report */}
-                {expandedAdId === ad.id && (
-                  <div className="border-t border-border/50 bg-muted/20 p-4">
-                    {isLoadingBreakdown ? (
-                      <div className="flex items-center justify-center py-8">
-                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                      </div>
-                    ) : (
-                      <div className="grid gap-6 md:grid-cols-3">
-                        {/* Creative Analytics */}
-                        <CreativeAnalytics ad={ad} currency={currency} />
-
-                        {/* Audience Insights */}
-                        <AudienceInsights data={breakdownData?.audience} />
-
-                        {/* Placement & Device */}
-                        <PlacementDevice data={breakdownData?.placement} />
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+              <AdCard
+                key={ad.id}
+                ad={ad}
+                currency={currency}
+                isExpanded={expandedAdId === ad.id}
+                isLoadingBreakdown={isLoadingBreakdown}
+                breakdownData={breakdownData}
+                onToggleExpand={() => handleExpandAd(ad.id)}
+              />
             ))}
           </div>
         )}
@@ -328,118 +279,273 @@ export function AdsTable({
   );
 }
 
-function CreativeAnalytics({ ad, currency }: { ad: Ad; currency: string }) {
+function AdCard({
+  ad,
+  currency,
+  isExpanded,
+  isLoadingBreakdown,
+  breakdownData,
+  onToggleExpand,
+}: {
+  ad: Ad;
+  currency: string;
+  isExpanded: boolean;
+  isLoadingBreakdown: boolean;
+  breakdownData: { audience: AudienceBreakdown | null; placement: PlacementBreakdown | null } | null;
+  onToggleExpand: () => void;
+}) {
+  // Determine CTR performance
+  const getCtrPerformance = (ctr: number) => {
+    if (ctr === 0) return null;
+    if (ctr >= 2) return { label: "Great", color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-900/20" };
+    if (ctr >= 1) return { label: "Good", color: "text-blue-600", bg: "bg-blue-50 dark:bg-blue-900/20" };
+    if (ctr >= 0.5) return { label: "Avg", color: "text-amber-600", bg: "bg-amber-50 dark:bg-amber-900/20" };
+    return { label: "Low", color: "text-red-500", bg: "bg-red-50 dark:bg-red-900/20" };
+  };
+
+  const ctrPerformance = getCtrPerformance(ad.ctr);
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm font-medium">
-        <BarChart3 className="h-4 w-4 text-blue-600" />
-        Creative Analytics
+    <div className={cn(
+      "rounded-lg border overflow-hidden transition-all",
+      isExpanded ? "border-border shadow-sm" : "border-border/50 hover:border-border"
+    )}>
+      {/* Ad Row */}
+      <div
+        className={cn(
+          "group flex items-center gap-4 p-4 cursor-pointer transition-colors",
+          isExpanded ? "bg-muted/50" : "hover:bg-muted/30"
+        )}
+        onClick={onToggleExpand}
+      >
+        {/* Thumbnail */}
+        <div className="w-16 h-16 rounded-lg bg-muted flex-shrink-0 overflow-hidden border border-border/50">
+          {ad.creative.thumbnailUrl ? (
+            <img
+              src={ad.creative.thumbnailUrl}
+              alt={ad.name}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-pink-50 dark:bg-pink-900/20">
+              <ImageIcon className="h-6 w-6 text-pink-400" />
+            </div>
+          )}
+        </div>
+
+        {/* Ad Info */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <p className="font-medium text-sm truncate group-hover:text-primary transition-colors" title={ad.name}>
+              {ad.name}
+            </p>
+            <StatusBadge status={ad.status} />
+          </div>
+          {ad.creative.title && (
+            <p className="text-xs text-muted-foreground truncate">
+              {ad.creative.title}
+            </p>
+          )}
+          {ad.creative.callToAction && (
+            <Badge variant="outline" className="text-[10px] mt-1 px-1.5 py-0">
+              {ad.creative.callToAction.replace(/_/g, " ")}
+            </Badge>
+          )}
+        </div>
+
+        {/* Metrics */}
+        <div className="hidden md:flex items-center gap-4 text-sm">
+          <MetricCell label="Spend" value={formatCurrency(ad.spend, currency)} icon={DollarSign} />
+          <MetricCell label="Impr." value={formatNumber(ad.impressions)} icon={Eye} />
+          <div className="text-right min-w-[70px]">
+            <p className="text-xs text-muted-foreground mb-0.5">CTR</p>
+            <div className="flex items-center justify-end gap-1">
+              <span className="font-semibold">{ad.ctr.toFixed(2)}%</span>
+              {ctrPerformance && (
+                <Badge
+                  variant="secondary"
+                  className={cn(
+                    "text-[10px] px-1 py-0 h-4",
+                    ctrPerformance.bg,
+                    ctrPerformance.color
+                  )}
+                >
+                  {ctrPerformance.label}
+                </Badge>
+              )}
+            </div>
+          </div>
+          <div className="text-right min-w-[60px]">
+            <p className="text-xs text-muted-foreground mb-0.5">ROAS</p>
+            <RoasBadge value={ad.roas} />
+          </div>
+        </div>
+
+        <ChevronDown
+          className={cn(
+            "h-5 w-5 text-muted-foreground transition-transform flex-shrink-0",
+            isExpanded && "rotate-180"
+          )}
+        />
       </div>
-      <div className="space-y-2 text-sm">
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">Spend</span>
-          <span className="font-medium">{formatCurrency(ad.spend, currency)}</span>
+
+      {/* Expanded Creative Report */}
+      {isExpanded && (
+        <div className="border-t border-border bg-muted/20">
+          {isLoadingBreakdown ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="flex flex-col items-center gap-2">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                <p className="text-xs text-muted-foreground">Loading insights...</p>
+              </div>
+            </div>
+          ) : (
+            <div className="p-4">
+              <div className="grid gap-4 md:grid-cols-3">
+                {/* Creative Analytics */}
+                <CreativeAnalytics ad={ad} currency={currency} />
+
+                {/* Audience Insights */}
+                <AudienceInsights data={breakdownData?.audience} />
+
+                {/* Placement & Device */}
+                <PlacementDevice data={breakdownData?.placement} />
+              </div>
+            </div>
+          )}
         </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">Impressions</span>
-          <span className="font-medium">{formatNumber(ad.impressions)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">Reach</span>
-          <span className="font-medium">{formatNumber(ad.reach)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">Clicks</span>
-          <span className="font-medium">{formatNumber(ad.clicks)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">CTR</span>
-          <span className={`font-medium ${ad.ctr > 1 ? "text-green-600" : ""}`}>
-            {ad.ctr.toFixed(2)}%
-          </span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">CPC</span>
-          <span className="font-medium">{formatCurrency(ad.cpc, currency)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">Conversions</span>
-          <span className="font-medium">{ad.conversions}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">ROAS</span>
-          <span className={`font-medium ${ad.roas >= 1 ? "text-green-600" : "text-orange-600"}`}>
-            {ad.roas.toFixed(2)}x
-          </span>
-        </div>
+      )}
+    </div>
+  );
+}
+
+function MetricCell({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  icon: React.ElementType;
+}) {
+  return (
+    <div className="text-right min-w-[70px]">
+      <p className="text-xs text-muted-foreground mb-0.5">{label}</p>
+      <div className="flex items-center justify-end gap-1">
+        <Icon className="h-3 w-3 text-muted-foreground" />
+        <span className="font-semibold">{value}</span>
       </div>
     </div>
   );
 }
 
-function AudienceInsights({ data }: { data: AudienceBreakdown | null | undefined }) {
-  if (!data) {
-    return (
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <Users className="h-4 w-4 text-purple-600" />
-          Audience Insights
-        </div>
-        <p className="text-xs text-muted-foreground">No audience data available</p>
-      </div>
-    );
-  }
-
+function CreativeAnalytics({ ad, currency }: { ad: Ad; currency: string }) {
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm font-medium">
-        <Users className="h-4 w-4 text-purple-600" />
-        Audience Insights
+    <div className="p-4 rounded-lg bg-card border border-border/50">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="h-7 w-7 rounded-md bg-blue-500/10 flex items-center justify-center">
+          <BarChart3 className="h-3.5 w-3.5 text-blue-600" />
+        </div>
+        <span className="text-sm font-semibold">Creative Analytics</span>
       </div>
 
-      {/* Gender */}
-      {data.gender.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs text-muted-foreground font-medium">Gender</p>
-          {data.gender.map((g) => (
-            <div key={g.gender} className="flex items-center gap-2">
-              <div className="flex-1">
-                <div className="flex justify-between text-xs mb-1">
-                  <span>{g.gender}</span>
-                  <span>{g.percentage.toFixed(1)}%</span>
-                </div>
-                <div className="h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-purple-500 rounded-full"
-                    style={{ width: `${g.percentage}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="space-y-2.5">
+        <MetricRow label="Spend" value={formatCurrency(ad.spend, currency)} highlight />
+        <MetricRow label="Impressions" value={formatNumber(ad.impressions)} />
+        <MetricRow label="Reach" value={formatNumber(ad.reach)} />
+        <MetricRow label="Clicks" value={formatNumber(ad.clicks)} />
+        <Separator className="my-2" />
+        <MetricRow
+          label="CTR"
+          value={`${ad.ctr.toFixed(2)}%`}
+          valueClass={ad.ctr >= 1 ? "text-emerald-600" : undefined}
+        />
+        <MetricRow label="CPC" value={formatCurrency(ad.cpc, currency)} />
+        <MetricRow
+          label="Conversions"
+          value={ad.conversions.toString()}
+          highlight={ad.conversions > 0}
+        />
+        <MetricRow
+          label="ROAS"
+          value={`${ad.roas.toFixed(2)}x`}
+          valueClass={ad.roas >= 1 ? "text-emerald-600" : "text-amber-600"}
+        />
+      </div>
+    </div>
+  );
+}
 
-      {/* Age */}
-      {data.age.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs text-muted-foreground font-medium">Age Groups</p>
-          {data.age.slice(0, 5).map((a) => (
-            <div key={a.range} className="flex items-center gap-2">
-              <div className="flex-1">
-                <div className="flex justify-between text-xs mb-1">
-                  <span>{a.range}</span>
-                  <span>{a.percentage.toFixed(1)}%</span>
-                </div>
-                <div className="h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-purple-400 rounded-full"
-                    style={{ width: `${a.percentage}%` }}
-                  />
-                </div>
-              </div>
+function MetricRow({
+  label,
+  value,
+  highlight = false,
+  valueClass,
+}: {
+  label: string;
+  value: string;
+  highlight?: boolean;
+  valueClass?: string;
+}) {
+  return (
+    <div className="flex justify-between items-center">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className={cn(
+        "text-sm",
+        highlight ? "font-semibold" : "font-medium",
+        valueClass
+      )}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function AudienceInsights({ data }: { data: AudienceBreakdown | null | undefined }) {
+  return (
+    <div className="p-4 rounded-lg bg-card border border-border/50">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="h-7 w-7 rounded-md bg-purple-500/10 flex items-center justify-center">
+          <Users className="h-3.5 w-3.5 text-purple-600" />
+        </div>
+        <span className="text-sm font-semibold">Audience Insights</span>
+      </div>
+
+      {!data ? (
+        <div className="flex items-center justify-center h-32 text-xs text-muted-foreground">
+          No audience data available
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {/* Gender */}
+          {data.gender.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Gender</p>
+              {data.gender.map((g) => (
+                <BreakdownBar
+                  key={g.gender}
+                  label={g.gender}
+                  percentage={g.percentage}
+                  color="bg-purple-500"
+                />
+              ))}
             </div>
-          ))}
+          )}
+
+          {/* Age */}
+          {data.age.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Age Groups</p>
+              {data.age.slice(0, 4).map((a) => (
+                <BreakdownBar
+                  key={a.range}
+                  label={a.range}
+                  percentage={a.percentage}
+                  color="bg-purple-400"
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -447,114 +553,129 @@ function AudienceInsights({ data }: { data: AudienceBreakdown | null | undefined
 }
 
 function PlacementDevice({ data }: { data: PlacementBreakdown | null | undefined }) {
-  if (!data) {
-    return (
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <Monitor className="h-4 w-4 text-green-600" />
-          Placement & Device
-        </div>
-        <p className="text-xs text-muted-foreground">No placement data available</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm font-medium">
-        <Monitor className="h-4 w-4 text-green-600" />
-        Placement & Device
+    <div className="p-4 rounded-lg bg-card border border-border/50">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="h-7 w-7 rounded-md bg-emerald-500/10 flex items-center justify-center">
+          <Monitor className="h-3.5 w-3.5 text-emerald-600" />
+        </div>
+        <span className="text-sm font-semibold">Placement & Device</span>
       </div>
 
-      {/* Platform */}
-      {data.platform.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs text-muted-foreground font-medium">Platform</p>
-          {data.platform.map((p) => (
-            <div key={p.name} className="flex items-center gap-2">
-              <div className="flex-1">
-                <div className="flex justify-between text-xs mb-1">
-                  <span>{p.name}</span>
-                  <span>{p.percentage.toFixed(1)}%</span>
-                </div>
-                <div className="h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-green-500 rounded-full"
-                    style={{ width: `${p.percentage}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
+      {!data ? (
+        <div className="flex items-center justify-center h-32 text-xs text-muted-foreground">
+          No placement data available
         </div>
-      )}
-
-      {/* Device */}
-      {data.device.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs text-muted-foreground font-medium">Device</p>
-          {data.device.map((d) => (
-            <div key={d.name} className="flex items-center gap-2">
-              <div className="flex-1">
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="flex items-center gap-1">
-                    {d.name.toLowerCase().includes("mobile") ? (
-                      <Smartphone className="h-3 w-3" />
-                    ) : (
-                      <Monitor className="h-3 w-3" />
-                    )}
-                    {d.name}
-                  </span>
-                  <span>{d.percentage.toFixed(1)}%</span>
-                </div>
-                <div className="h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-green-400 rounded-full"
-                    style={{ width: `${d.percentage}%` }}
-                  />
-                </div>
-              </div>
+      ) : (
+        <div className="space-y-4">
+          {/* Platform */}
+          {data.platform.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Platform</p>
+              {data.platform.map((p) => (
+                <BreakdownBar
+                  key={p.name}
+                  label={p.name}
+                  percentage={p.percentage}
+                  color="bg-emerald-500"
+                />
+              ))}
             </div>
-          ))}
+          )}
+
+          {/* Device */}
+          {data.device.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Device</p>
+              {data.device.map((d) => (
+                <BreakdownBar
+                  key={d.name}
+                  label={d.name}
+                  percentage={d.percentage}
+                  color="bg-emerald-400"
+                  icon={d.name.toLowerCase().includes("mobile") ? Smartphone : Monitor}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
 
+function BreakdownBar({
+  label,
+  percentage,
+  color,
+  icon: Icon,
+}: {
+  label: string;
+  percentage: number;
+  color: string;
+  icon?: React.ElementType;
+}) {
+  return (
+    <div>
+      <div className="flex justify-between items-center text-xs mb-1">
+        <span className="flex items-center gap-1 text-foreground">
+          {Icon && <Icon className="h-3 w-3 text-muted-foreground" />}
+          {label}
+        </span>
+        <span className="font-medium">{percentage.toFixed(1)}%</span>
+      </div>
+      <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+        <div
+          className={cn("h-full rounded-full transition-all", color)}
+          style={{ width: `${Math.min(100, percentage)}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function StatusBadge({ status }: { status: string }) {
-  const statusConfig: Record<string, { bg: string; text: string; label: string }> = {
-    ACTIVE: { bg: "bg-green-100", text: "text-green-700", label: "Active" },
-    PAUSED: { bg: "bg-yellow-100", text: "text-yellow-700", label: "Paused" },
-    DELETED: { bg: "bg-red-100", text: "text-red-700", label: "Deleted" },
-    ARCHIVED: { bg: "bg-gray-100", text: "text-gray-700", label: "Archived" },
+  const config: Record<string, { dot: string; text: string; label: string }> = {
+    ACTIVE: { dot: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-400", label: "Active" },
+    PAUSED: { dot: "bg-amber-500", text: "text-amber-700 dark:text-amber-400", label: "Paused" },
+    DELETED: { dot: "bg-red-500", text: "text-red-700 dark:text-red-400", label: "Deleted" },
+    ARCHIVED: { dot: "bg-gray-400", text: "text-gray-600 dark:text-gray-400", label: "Archived" },
   };
 
-  const config = statusConfig[status] || { bg: "bg-gray-100", text: "text-gray-700", label: status };
+  const statusConfig = config[status] || { dot: "bg-gray-400", text: "text-gray-600", label: status };
 
   return (
-    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
-      {config.label}
-    </span>
+    <div className={cn("inline-flex items-center gap-1.5 text-xs font-medium", statusConfig.text)}>
+      <span className={cn("h-1.5 w-1.5 rounded-full", statusConfig.dot)} />
+      {statusConfig.label}
+    </div>
   );
 }
 
 function RoasBadge({ value }: { value: number }) {
   if (value === 0) {
-    return <span className="text-muted-foreground">-</span>;
+    return <span className="text-sm text-muted-foreground">-</span>;
   }
 
   const isGood = value >= 1;
 
   return (
-    <span className={`inline-flex items-center gap-1 font-medium ${isGood ? "text-green-600" : "text-orange-600"}`}>
+    <div className={cn(
+      "inline-flex items-center gap-1 font-semibold",
+      isGood ? "text-emerald-600" : "text-amber-600"
+    )}>
+      {isGood ? (
+        <TrendingUp className="h-3.5 w-3.5" />
+      ) : (
+        <TrendingDown className="h-3.5 w-3.5" />
+      )}
       {value.toFixed(2)}x
-    </span>
+    </div>
   );
 }
 
 function formatCurrency(value: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: currency,
     minimumFractionDigits: 0,
@@ -569,5 +690,5 @@ function formatNumber(value: number): string {
   if (value >= 1000) {
     return `${(value / 1000).toFixed(1)}K`;
   }
-  return value.toLocaleString();
+  return value.toLocaleString("en-IN");
 }

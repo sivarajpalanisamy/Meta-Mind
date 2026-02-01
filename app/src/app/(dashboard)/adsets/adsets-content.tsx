@@ -147,12 +147,16 @@ export function AdSetsPageContent({ adAccounts, campaignId, campaignName }: AdSe
     ? adSets.reduce((sum, s) => sum + s.roas, 0) / adSets.length
     : 0;
 
-  // Top 5 ad sets for chart
-  const chartData = sortedAdSets.slice(0, 5).map((set) => ({
-    name: set.name.length > 20 ? set.name.slice(0, 20) + "..." : set.name,
-    Spend: set.spend,
-    Conversions: set.conversions * 10, // Scale for visibility
-  }));
+  // Top 5 ad sets by spend for chart
+  const chartData = [...adSets]
+    .sort((a, b) => b.spend - a.spend)
+    .slice(0, 5)
+    .map((set) => ({
+      name: set.name.length > 20 ? set.name.slice(0, 20) + "..." : set.name,
+      fullName: set.name,
+      Spend: set.spend,
+      Conversions: set.conversions,
+    }));
 
   if (adAccounts.length === 0) {
     return (
@@ -269,35 +273,61 @@ export function AdSetsPageContent({ adAccounts, campaignId, campaignName }: AdSe
       {/* Comparison Chart */}
       <Card className="border-0 shadow-card rounded-[1.25rem]">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base font-medium">Top Ad Sets Comparison</CardTitle>
+          <CardTitle className="text-base font-medium">Top Ad Sets by Spend</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-[250px]">
+          <div className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+              <BarChart data={chartData} margin={{ top: 10, right: 60, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" strokeOpacity={0.5} />
                 <XAxis
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                  tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+                  interval={0}
+                  angle={-15}
+                  textAnchor="end"
+                  height={50}
                 />
                 <YAxis
+                  yAxisId="spend"
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   width={60}
+                  tickFormatter={(value) => formatCurrency(value, selectedAccountData?.currency || "INR")}
+                />
+                <YAxis
+                  yAxisId="conversions"
+                  orientation="right"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                  width={50}
                 />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: "var(--card)",
                     border: "1px solid var(--border)",
                     borderRadius: "12px",
+                    padding: "12px",
+                  }}
+                  formatter={(value, name) => {
+                    const numValue = Number(value) || 0;
+                    if (name === "Spend") {
+                      return [formatCurrency(numValue, selectedAccountData?.currency || "INR"), name];
+                    }
+                    return [numValue.toLocaleString("en-IN"), "Results"];
+                  }}
+                  labelFormatter={(label, payload) => {
+                    const item = payload?.[0]?.payload as { fullName?: string } | undefined;
+                    return item?.fullName || label;
                   }}
                 />
-                <Legend iconType="circle" iconSize={8} />
-                <Bar dataKey="Spend" fill="#3B82F6" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Conversions" fill="#10B981" radius={[4, 4, 0, 0]} />
+                <Legend iconType="circle" iconSize={8} formatter={(value) => value === "Conversions" ? "Results" : value} />
+                <Bar yAxisId="spend" dataKey="Spend" fill="#3B82F6" radius={[4, 4, 0, 0]} />
+                <Bar yAxisId="conversions" dataKey="Conversions" fill="#10B981" radius={[4, 4, 0, 0]} name="Conversions" />
               </BarChart>
             </ResponsiveContainer>
           </div>

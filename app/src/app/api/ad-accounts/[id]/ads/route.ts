@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import {
   fetchAdsWithInsights,
   fetchAudienceBreakdown,
+  fetchAgeByGenderBreakdown,
   fetchPlacementBreakdown,
 } from "@/lib/meta-api";
 
@@ -48,13 +49,15 @@ export async function GET(
       "14": "last_14d",
       "30": "last_30d",
       "90": "last_90d",
+      "maximum": "maximum",
     };
     const datePreset = datePresetMap[days] || "last_30d";
 
     // If adId is provided, fetch breakdowns for that specific ad
     if (adId) {
-      const [audienceResult, placementResult] = await Promise.all([
+      const [audienceResult, ageByGenderResult, placementResult] = await Promise.all([
         fetchAudienceBreakdown(adId, account.access_token, datePreset),
+        fetchAgeByGenderBreakdown(adId, account.access_token, datePreset),
         fetchPlacementBreakdown(adId, account.access_token, datePreset),
       ]);
 
@@ -62,9 +65,11 @@ export async function GET(
         success: true,
         data: {
           audience: audienceResult.success ? audienceResult.data : null,
+          ageByGender: ageByGenderResult.success ? ageByGenderResult.data : null,
           placement: placementResult.success ? placementResult.data : null,
           errors: {
             audience: audienceResult.error,
+            ageByGender: ageByGenderResult.error,
             placement: placementResult.error,
           },
         },

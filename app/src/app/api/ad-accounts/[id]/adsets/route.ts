@@ -43,6 +43,7 @@ export async function GET(
       "14": "last_14d",
       "30": "last_30d",
       "90": "last_90d",
+      "maximum": "maximum",
     };
     const datePreset = datePresetMap[days] || "last_30d";
 
