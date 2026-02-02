@@ -214,16 +214,17 @@ export function CreativeLeaderboard({ creatives, currency, onCreativeClick }: Cr
               </div>
 
               {/* Thumbnail */}
-              <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 border-2 border-slate-600 group-hover:border-slate-500">
+              <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 border-slate-600 group-hover:border-slate-500 shadow-md">
                 {creative.creative.thumbnailUrl ? (
                   <img
                     src={creative.creative.thumbnailUrl}
                     alt={creative.name}
                     className="w-full h-full object-cover"
+                    loading="lazy"
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center">
-                    <Award className="h-5 w-5 text-slate-400" />
+                    <Award className="h-6 w-6 text-slate-400" />
                   </div>
                 )}
                 {/* Status indicator */}
@@ -336,7 +337,7 @@ function PodiumSpot({
     <div className="flex flex-col items-center cursor-pointer group" onClick={onClick}>
       {/* Avatar */}
       <div className={cn(
-        "relative w-14 h-14 rounded-full overflow-hidden border-3 mb-2 transition-transform group-hover:scale-110",
+        "relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-3 mb-2 transition-transform group-hover:scale-110",
         position === 1 ? "border-amber-400 shadow-lg shadow-amber-500/40" :
         position === 2 ? "border-slate-300 shadow-lg shadow-slate-400/30" :
         "border-orange-500 shadow-lg shadow-orange-500/30"
@@ -346,10 +347,11 @@ function PodiumSpot({
             src={creative.creative.thumbnailUrl}
             alt={creative.name}
             className="w-full h-full object-cover"
+            loading="lazy"
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center">
-            <Icon className="h-6 w-6 text-slate-400" />
+            <Icon className="h-8 w-8 text-slate-400" />
           </div>
         )}
         {position === 1 && (

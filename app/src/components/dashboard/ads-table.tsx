@@ -321,18 +321,26 @@ function AdCard({
         onClick={onToggleExpand}
       >
         {/* Thumbnail */}
-        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg bg-muted flex-shrink-0 overflow-hidden border border-border/50">
+        <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-lg bg-muted flex-shrink-0 overflow-hidden border border-border/50 shadow-sm">
           {ad.creative.thumbnailUrl ? (
             <img
               src={ad.creative.thumbnailUrl}
               alt={ad.name}
               className="w-full h-full object-cover"
+              loading="lazy"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.style.display = 'none';
+                target.nextElementSibling?.classList.remove('hidden');
+              }}
             />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-pink-50 dark:bg-pink-900/20">
-              <ImageIcon className="h-5 w-5 sm:h-6 sm:w-6 text-pink-400" />
-            </div>
-          )}
+          ) : null}
+          <div className={cn(
+            "w-full h-full flex items-center justify-center bg-pink-50 dark:bg-pink-900/20",
+            ad.creative.thumbnailUrl ? "hidden" : ""
+          )}>
+            <ImageIcon className="h-6 w-6 sm:h-8 sm:w-8 text-pink-400" />
+          </div>
         </div>
 
         {/* Ad Info */}
@@ -455,6 +463,18 @@ function CreativeAnalytics({ ad, currency }: { ad: Ad; currency: string }) {
         </div>
         <span className="text-sm font-semibold">Creative Analytics</span>
       </div>
+
+      {/* Large Creative Preview */}
+      {ad.creative.thumbnailUrl && (
+        <div className="mb-4 rounded-lg overflow-hidden border border-border/50 bg-muted">
+          <img
+            src={ad.creative.thumbnailUrl}
+            alt={ad.name}
+            className="w-full h-auto max-h-48 object-contain"
+            loading="lazy"
+          />
+        </div>
+      )}
 
       <div className="space-y-2.5">
         <MetricRow label="Spend" value={formatCurrency(ad.spend, currency)} highlight />

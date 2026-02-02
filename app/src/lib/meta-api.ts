@@ -60,12 +60,20 @@ export interface MetaAd {
     title?: string;
     body?: string;
     image_url?: string;
+    image_hash?: string;
     video_id?: string;
+    effective_object_story_id?: string;
     object_story_spec?: {
       link_data?: {
         message?: string;
         link?: string;
+        image_url?: string;
+        picture?: string;
         call_to_action?: { type: string };
+      };
+      video_data?: {
+        image_url?: string;
+        video_id?: string;
       };
     };
   };
@@ -739,7 +747,7 @@ export async function fetchAdsWithInsights(
       "name",
       "status",
       "adset_id",
-      "creative{id,thumbnail_url,title,body,image_url,object_story_spec}",
+      "creative{id,thumbnail_url,title,body,image_url,image_hash,object_story_spec,effective_object_story_id}",
     ].join(",");
 
     const insightsFields = [
@@ -782,10 +790,16 @@ export async function fetchAdsWithInsights(
         status: ad.status,
         adSetId: ad.adset_id,
         creative: {
-          thumbnailUrl: ad.creative?.thumbnail_url || ad.creative?.image_url,
+          // Prioritize full image URL over thumbnail for better quality
+          thumbnailUrl:
+            ad.creative?.image_url ||
+            ad.creative?.object_story_spec?.link_data?.image_url ||
+            ad.creative?.object_story_spec?.link_data?.picture ||
+            ad.creative?.object_story_spec?.video_data?.image_url ||
+            ad.creative?.thumbnail_url,
           title: ad.creative?.title || ad.creative?.object_story_spec?.link_data?.message?.slice(0, 50),
           body: ad.creative?.body || ad.creative?.object_story_spec?.link_data?.message,
-          imageUrl: ad.creative?.image_url,
+          imageUrl: ad.creative?.image_url || ad.creative?.object_story_spec?.link_data?.image_url,
           callToAction: ad.creative?.object_story_spec?.link_data?.call_to_action?.type,
         },
         spend,
