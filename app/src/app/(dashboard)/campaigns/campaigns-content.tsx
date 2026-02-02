@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useAccount } from "@/contexts/account-context";
 import {
   Megaphone,
   CheckCircle2,
@@ -60,10 +61,20 @@ type SortDirection = "asc" | "desc";
 export function CampaignsPageContent({ adAccounts }: CampaignsPageContentProps) {
   const searchParams = useSearchParams();
   const selectedCampaignId = searchParams.get("selected");
+  const { selectedAccountId, setSelectedAccountId } = useAccount();
 
-  const [selectedAccount, setSelectedAccount] = React.useState<string | null>(
-    adAccounts.length > 0 ? adAccounts[0].id : null
-  );
+  // Use context account if valid, otherwise fallback to first account
+  const selectedAccount = React.useMemo(() => {
+    if (selectedAccountId && adAccounts.some(a => a.id === selectedAccountId)) {
+      return selectedAccountId;
+    }
+    return adAccounts.length > 0 ? adAccounts[0].id : null;
+  }, [selectedAccountId, adAccounts]);
+
+  const setSelectedAccount = React.useCallback((id: string | null) => {
+    setSelectedAccountId(id);
+  }, [setSelectedAccountId]);
+
   const [dateRange, setDateRange] = React.useState("30");
   const [campaigns, setCampaigns] = React.useState<Campaign[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);

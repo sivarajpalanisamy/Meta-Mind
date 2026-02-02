@@ -60,6 +60,8 @@ interface AudienceBreakdown {
 interface PlacementBreakdown {
   platform: Array<{ name: string; impressions: number; clicks: number; spend: number; percentage: number }>;
   device: Array<{ name: string; impressions: number; clicks: number; spend: number; percentage: number }>;
+  format?: Array<{ name: string; platform: string; position: string; impressions: number; clicks: number; spend: number; percentage: number }>;
+  impressionDevice?: Array<{ name: string; impressions: number; clicks: number; spend: number; percentage: number }>;
 }
 
 interface AdsTableProps {
@@ -558,6 +560,17 @@ function AudienceInsights({ data }: { data: AudienceBreakdown | null | undefined
 }
 
 function PlacementDevice({ data }: { data: PlacementBreakdown | null | undefined }) {
+  // Color mapping for format positions
+  const formatColors: Record<string, string> = {
+    Reels: "bg-pink-500",
+    Stories: "bg-purple-500",
+    Feed: "bg-blue-500",
+    "In-stream Video": "bg-red-500",
+    Search: "bg-amber-500",
+    Marketplace: "bg-green-500",
+    Explore: "bg-cyan-500",
+  };
+
   return (
     <div className="p-4 rounded-lg bg-card border border-border/50">
       <div className="flex items-center gap-2 mb-4">
@@ -588,6 +601,21 @@ function PlacementDevice({ data }: { data: PlacementBreakdown | null | undefined
             </div>
           )}
 
+          {/* Format - Reels, Stories, Feed per Platform */}
+          {data.format && data.format.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Formats by Platform</p>
+              {data.format.slice(0, 5).map((f) => (
+                <BreakdownBar
+                  key={`${f.platform}-${f.position}`}
+                  label={f.name}
+                  percentage={f.percentage}
+                  color={formatColors[f.position] || "bg-gray-500"}
+                />
+              ))}
+            </div>
+          )}
+
           {/* Device */}
           {data.device.length > 0 && (
             <div className="space-y-2">
@@ -599,6 +627,22 @@ function PlacementDevice({ data }: { data: PlacementBreakdown | null | undefined
                   percentage={d.percentage}
                   color="bg-emerald-400"
                   icon={d.name.toLowerCase().includes("mobile") ? Smartphone : Monitor}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Impression Device - iPhone, Android, Desktop */}
+          {data.impressionDevice && data.impressionDevice.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Device Types</p>
+              {data.impressionDevice.slice(0, 4).map((d) => (
+                <BreakdownBar
+                  key={d.name}
+                  label={d.name}
+                  percentage={d.percentage}
+                  color="bg-violet-400"
+                  icon={d.name.toLowerCase().includes("phone") || d.name.toLowerCase().includes("iphone") ? Smartphone : Monitor}
                 />
               ))}
             </div>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useAccount } from "@/contexts/account-context";
 import {
   Layers,
   CheckCircle2,
@@ -65,9 +66,20 @@ type SortField = "name" | "spend" | "impressions" | "clicks" | "ctr" | "conversi
 type SortDirection = "asc" | "desc";
 
 export function AdSetsPageContent({ adAccounts, campaignId, campaignName }: AdSetsPageContentProps) {
-  const [selectedAccount, setSelectedAccount] = React.useState<string | null>(
-    adAccounts.length > 0 ? adAccounts[0].id : null
-  );
+  const { selectedAccountId, setSelectedAccountId } = useAccount();
+
+  // Use context account if valid, otherwise fallback to first account
+  const selectedAccount = React.useMemo(() => {
+    if (selectedAccountId && adAccounts.some(a => a.id === selectedAccountId)) {
+      return selectedAccountId;
+    }
+    return adAccounts.length > 0 ? adAccounts[0].id : null;
+  }, [selectedAccountId, adAccounts]);
+
+  const setSelectedAccount = React.useCallback((id: string | null) => {
+    setSelectedAccountId(id);
+  }, [setSelectedAccountId]);
+
   const [dateRange, setDateRange] = React.useState("30");
   const [adSets, setAdSets] = React.useState<AdSet[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);

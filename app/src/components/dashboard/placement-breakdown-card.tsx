@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Monitor, Smartphone, Globe, Tv } from "lucide-react";
+import { Monitor, Smartphone, Globe, Tv, Film, BookOpen, Newspaper, Play, Search, ShoppingBag, Tablet } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -22,9 +22,21 @@ interface PlacementItem {
   percentage: number;
 }
 
+interface FormatItem {
+  name: string;
+  platform: string;
+  position: string;
+  impressions: number;
+  clicks: number;
+  spend: number;
+  percentage: number;
+}
+
 interface PlacementData {
   platform: PlacementItem[];
   device: PlacementItem[];
+  format?: FormatItem[];
+  impressionDevice?: PlacementItem[];
 }
 
 interface PlacementBreakdownCardProps {
@@ -47,6 +59,35 @@ const DEVICE_CONFIG: Record<string, { icon: React.ElementType; color: string }> 
   "Mobile Web": { icon: Globe, color: "text-blue-500" },
   Desktop: { icon: Monitor, color: "text-violet-500" },
   Unknown: { icon: Tv, color: "text-gray-500" },
+};
+
+// Format/Position icons and colors
+const FORMAT_CONFIG: Record<string, { icon: React.ElementType; color: string; bgColor: string }> = {
+  Reels: { icon: Film, color: "text-pink-500", bgColor: "bg-pink-500" },
+  Stories: { icon: BookOpen, color: "text-purple-500", bgColor: "bg-purple-500" },
+  Feed: { icon: Newspaper, color: "text-blue-500", bgColor: "bg-blue-500" },
+  "In-stream Video": { icon: Play, color: "text-red-500", bgColor: "bg-red-500" },
+  Search: { icon: Search, color: "text-amber-500", bgColor: "bg-amber-500" },
+  Marketplace: { icon: ShoppingBag, color: "text-green-500", bgColor: "bg-green-500" },
+  "Video Feeds": { icon: Play, color: "text-orange-500", bgColor: "bg-orange-500" },
+  Explore: { icon: Search, color: "text-cyan-500", bgColor: "bg-cyan-500" },
+  "Profile Feed": { icon: Newspaper, color: "text-indigo-500", bgColor: "bg-indigo-500" },
+  "Right Column": { icon: Monitor, color: "text-gray-500", bgColor: "bg-gray-500" },
+  "Instant Article": { icon: Newspaper, color: "text-teal-500", bgColor: "bg-teal-500" },
+  "Messenger Inbox": { icon: Globe, color: "text-blue-600", bgColor: "bg-blue-600" },
+  "Audience Network": { icon: Globe, color: "text-gray-500", bgColor: "bg-gray-500" },
+  "Rewarded Video": { icon: Play, color: "text-yellow-500", bgColor: "bg-yellow-500" },
+};
+
+// Impression device icons and colors
+const IMPRESSION_DEVICE_CONFIG: Record<string, { icon: React.ElementType; color: string }> = {
+  iPhone: { icon: Smartphone, color: "text-gray-700" },
+  iPad: { icon: Tablet, color: "text-gray-600" },
+  "Android Phone": { icon: Smartphone, color: "text-green-600" },
+  "Android Tablet": { icon: Tablet, color: "text-green-500" },
+  Desktop: { icon: Monitor, color: "text-blue-600" },
+  iPod: { icon: Smartphone, color: "text-gray-500" },
+  Other: { icon: Globe, color: "text-gray-400" },
 };
 
 // Custom SVG icons for platforms
@@ -106,14 +147,25 @@ export function PlacementBreakdownCard({
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-4 gap-2">
-            {[1, 2, 3, 4].map((i) => (
+          <div className="grid grid-cols-2 gap-2">
+            {[1, 2].map((i) => (
               <div key={i} className="animate-pulse h-20 bg-muted rounded-lg" />
             ))}
           </div>
+          <div className="h-px bg-border" />
+          <div className="space-y-2">
+            <div className="h-3 w-32 bg-muted rounded animate-pulse" />
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="animate-pulse">
+                <div className="h-3 w-40 bg-muted rounded mb-1" />
+                <div className="h-1.5 w-full bg-muted rounded" />
+              </div>
+            ))}
+          </div>
+          <div className="h-px bg-border" />
           {[1, 2].map((i) => (
             <div key={i} className="animate-pulse">
-              <div className="h-3 w-20 bg-muted rounded mb-2" />
+              <div className="h-3 w-24 bg-muted rounded mb-2" />
               <div className="h-2 w-full bg-muted rounded" />
             </div>
           ))}
@@ -228,6 +280,72 @@ export function PlacementBreakdownCard({
 
         <Separator />
 
+        {/* Format Breakdown - Reels, Stories, Feed per Platform */}
+        {placementData.format && placementData.format.length > 0 && (
+          <div>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+              Formats by Platform
+            </p>
+            <div className="space-y-2.5">
+              {placementData.format.slice(0, 6).map((format, index) => {
+                const positionConfig = FORMAT_CONFIG[format.position] || FORMAT_CONFIG.Feed;
+                const platformConfig = PLATFORM_CONFIG[format.platform];
+                const PlatformIcon = PlatformIcons[format.platform];
+                const FormatIcon = positionConfig.icon;
+
+                return (
+                  <TooltipProvider key={`${format.platform}-${format.position}-${index}`}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="group cursor-default">
+                          <div className="flex items-center justify-between mb-1">
+                            <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-1.5">
+                                {PlatformIcon && (
+                                  <span style={{ color: platformConfig?.color }} className="opacity-70">
+                                    <PlatformIcon className="h-3.5 w-3.5" />
+                                  </span>
+                                )}
+                                <div className={cn("p-1 rounded", positionConfig.color.replace("text-", "bg-").replace("-500", "-100"))}>
+                                  <FormatIcon className={cn("h-3 w-3", positionConfig.color)} />
+                                </div>
+                              </div>
+                              <span className="text-xs font-medium">{format.name}</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs font-semibold">{format.percentage.toFixed(1)}%</span>
+                              <span className="text-[10px] text-muted-foreground w-14 text-right">
+                                {formatCurrency(format.spend, currency)}
+                              </span>
+                            </div>
+                          </div>
+                          <Progress
+                            value={format.percentage}
+                            className="h-1.5 bg-muted/50"
+                            indicatorClassName={cn("transition-all duration-500", positionConfig.bgColor)}
+                          />
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="right">
+                        <div className="text-xs space-y-1">
+                          <p className="font-semibold">{format.name}</p>
+                          <Separator className="my-1" />
+                          <p><strong>{formatNumber(format.impressions)}</strong> impressions</p>
+                          <p><strong>{formatNumber(format.clicks)}</strong> clicks</p>
+                          <p><strong>{formatCurrency(format.spend, currency)}</strong> spent</p>
+                          <p>CTR: <strong>{format.impressions > 0 ? ((format.clicks / format.impressions) * 100).toFixed(2) : 0}%</strong></p>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {placementData.format && placementData.format.length > 0 && <Separator />}
+
         {/* Device Breakdown */}
         <div>
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
@@ -284,6 +402,51 @@ export function PlacementBreakdownCard({
             })}
           </div>
         </div>
+
+        {/* Impression Device Breakdown - iPhone, Android, Desktop, etc. */}
+        {placementData.impressionDevice && placementData.impressionDevice.length > 0 && (
+          <>
+            <Separator />
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
+                Device Types
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {placementData.impressionDevice.map((device) => {
+                  const config = IMPRESSION_DEVICE_CONFIG[device.name] || IMPRESSION_DEVICE_CONFIG.Other;
+                  const DeviceIcon = config.icon;
+
+                  return (
+                    <TooltipProvider key={device.name}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors cursor-default">
+                            <div className={cn("p-1.5 rounded-md bg-background", config.color)}>
+                              <DeviceIcon className="h-3.5 w-3.5" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[11px] font-medium truncate">{device.name}</p>
+                              <p className="text-[10px] text-muted-foreground">{device.percentage.toFixed(1)}%</p>
+                            </div>
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <div className="text-xs space-y-1">
+                            <p className="font-semibold">{device.name}</p>
+                            <Separator className="my-1" />
+                            <p><strong>{formatNumber(device.impressions)}</strong> impressions</p>
+                            <p><strong>{formatNumber(device.clicks)}</strong> clicks</p>
+                            <p><strong>{formatCurrency(device.spend, currency)}</strong> spent</p>
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
 
         {/* Total Spend Footer */}
         <div className="pt-3 border-t border-border/50 flex items-center justify-between">

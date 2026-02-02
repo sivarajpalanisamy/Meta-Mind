@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useAccount } from "@/contexts/account-context";
 
 // New Salytics-style components
 import { TopMetricsSection } from "./top-metrics-section";
@@ -83,9 +84,20 @@ interface CampaignData {
 }
 
 export function DashboardContent({ adAccounts, userEmail }: DashboardContentProps) {
-  const [selectedAccount, setSelectedAccount] = React.useState<string | null>(
-    adAccounts.length > 0 ? adAccounts[0].id : null
-  );
+  const { selectedAccountId, setSelectedAccountId } = useAccount();
+
+  // Use context account if valid, otherwise fallback to first account
+  const selectedAccount = React.useMemo(() => {
+    if (selectedAccountId && adAccounts.some(a => a.id === selectedAccountId)) {
+      return selectedAccountId;
+    }
+    return adAccounts.length > 0 ? adAccounts[0].id : null;
+  }, [selectedAccountId, adAccounts]);
+
+  const setSelectedAccount = React.useCallback((id: string | null) => {
+    setSelectedAccountId(id);
+  }, [setSelectedAccountId]);
+
   const [dateRange, setDateRange] = React.useState("30");
   const [metricsData, setMetricsData] = React.useState<MetricsData | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);

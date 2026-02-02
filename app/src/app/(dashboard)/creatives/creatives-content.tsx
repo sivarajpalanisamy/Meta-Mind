@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useAccount } from "@/contexts/account-context";
 import {
   Image as ImageIcon,
   CheckCircle2,
@@ -106,10 +107,20 @@ export function CreativesPageContent({ adAccounts }: CreativesPageContentProps) 
   const searchParams = useSearchParams();
   const preselectedAdSetId = searchParams.get("adSetId");
   const adSetName = searchParams.get("adSetName");
+  const { selectedAccountId, setSelectedAccountId } = useAccount();
 
-  const [selectedAccount, setSelectedAccount] = React.useState<string | null>(
-    adAccounts.length > 0 ? adAccounts[0].id : null
-  );
+  // Use context account if valid, otherwise fallback to first account
+  const selectedAccount = React.useMemo(() => {
+    if (selectedAccountId && adAccounts.some(a => a.id === selectedAccountId)) {
+      return selectedAccountId;
+    }
+    return adAccounts.length > 0 ? adAccounts[0].id : null;
+  }, [selectedAccountId, adAccounts]);
+
+  const setSelectedAccount = React.useCallback((id: string | null) => {
+    setSelectedAccountId(id);
+  }, [setSelectedAccountId]);
+
   const [dateRange, setDateRange] = React.useState("30");
   const [creatives, setCreatives] = React.useState<Creative[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);

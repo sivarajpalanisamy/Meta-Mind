@@ -127,6 +127,16 @@ export interface AgeByGenderBreakdown {
 export interface PlacementBreakdown {
   platform: Array<{ name: string; impressions: number; clicks: number; spend: number; percentage: number }>;
   device: Array<{ name: string; impressions: number; clicks: number; spend: number; percentage: number }>;
+  format: Array<{
+    name: string;
+    platform: string;
+    position: string;
+    impressions: number;
+    clicks: number;
+    spend: number;
+    percentage: number
+  }>;
+  impressionDevice: Array<{ name: string; impressions: number; clicks: number; spend: number; percentage: number }>;
 }
 
 export interface MetaInsight {
@@ -948,15 +958,24 @@ export async function fetchPlacementBreakdown(
   try {
     const fields = "spend,impressions,clicks";
 
-    // Fetch platform breakdown
-    const platformUrl = `${META_GRAPH_API_URL}/${adId}/insights?fields=${fields}&breakdowns=publisher_platform&date_preset=${datePreset}&access_token=${accessToken}`;
-    const platformResponse = await fetch(platformUrl);
-    const platformData = await platformResponse.json();
+    // Fetch all breakdowns in parallel
+    const [platformResponse, deviceResponse, formatResponse, impressionDeviceResponse] = await Promise.all([
+      // Platform breakdown (Facebook, Instagram, etc.)
+      fetch(`${META_GRAPH_API_URL}/${adId}/insights?fields=${fields}&breakdowns=publisher_platform&date_preset=${datePreset}&access_token=${accessToken}`),
+      // Device platform breakdown (Mobile App, Mobile Web, Desktop)
+      fetch(`${META_GRAPH_API_URL}/${adId}/insights?fields=${fields}&breakdowns=device_platform&date_preset=${datePreset}&access_token=${accessToken}`),
+      // Format/Position breakdown (Feed, Stories, Reels per platform)
+      fetch(`${META_GRAPH_API_URL}/${adId}/insights?fields=${fields}&breakdowns=publisher_platform,platform_position&date_preset=${datePreset}&access_token=${accessToken}`),
+      // Impression device breakdown (iPhone, Android, Desktop, etc.)
+      fetch(`${META_GRAPH_API_URL}/${adId}/insights?fields=${fields}&breakdowns=impression_device&date_preset=${datePreset}&access_token=${accessToken}`),
+    ]);
 
-    // Fetch device breakdown
-    const deviceUrl = `${META_GRAPH_API_URL}/${adId}/insights?fields=${fields}&breakdowns=device_platform&date_preset=${datePreset}&access_token=${accessToken}`;
-    const deviceResponse = await fetch(deviceUrl);
-    const deviceData = await deviceResponse.json();
+    const [platformData, deviceData, formatData, impressionDeviceData] = await Promise.all([
+      platformResponse.json(),
+      deviceResponse.json(),
+      formatResponse.json(),
+      impressionDeviceResponse.json(),
+    ]);
 
     if (platformData.error || deviceData.error) {
       return {
@@ -967,6 +986,8 @@ export async function fetchPlacementBreakdown(
 
     const totalPlatformImpressions = (platformData.data || []).reduce((sum: number, d: { impressions: string }) => sum + parseInt(d.impressions || "0"), 0);
     const totalDeviceImpressions = (deviceData.data || []).reduce((sum: number, d: { impressions: string }) => sum + parseInt(d.impressions || "0"), 0);
+    const totalFormatImpressions = (formatData.data || []).reduce((sum: number, d: { impressions: string }) => sum + parseInt(d.impressions || "0"), 0);
+    const totalImpressionDeviceImpressions = (impressionDeviceData.data || []).reduce((sum: number, d: { impressions: string }) => sum + parseInt(d.impressions || "0"), 0);
 
     const platformNames: Record<string, string> = {
       facebook: "Facebook",
@@ -981,6 +1002,76 @@ export async function fetchPlacementBreakdown(
       desktop: "Desktop",
       unknown: "Unknown",
     };
+
+    // Position names mapping for format breakdown
+    const positionNames: Record<string, string> = {
+      feed: "Feed",
+      story: "Stories",
+      instagram_reels: "Reels",
+      facebook_reels: "Reels",
+      facebook_reels_overlay: "Reels",
+      reels: "Reels",
+      instream_video: "In-stream Video",
+      right_hand_column: "Right Column",
+      search: "Search",
+      marketplace: "Marketplace",
+      video_feeds: "Video Feeds",
+      instant_article: "Instant Article",
+      an_classic: "Audience Network",
+      rewarded_video: "Rewarded Video",
+      instagram_explore: "Explore",
+      instagram_profile_feed: "Profile Feed",
+      instagram_search: "Search",
+      facebook_stories: "Stories",
+      messenger_inbox: "Messenger Inbox",
+      messenger_stories: "Stories",
+    };
+
+    // Impression device names mapping
+    const impressionDeviceNames: Record<string, string> = {
+      desktop: "Desktop",
+      iphone: "iPhone",
+      ipad: "iPad",
+      ipod: "iPod",
+      android_smartphone: "Android Phone",
+      android_tablet: "Android Tablet",
+      other: "Other",
+    };
+
+    // Process format data (platform + position combination)
+    const formatBreakdown = (formatData.data || []).map((d: {
+      publisher_platform: string;
+      platform_position: string;
+      impressions: string;
+      clicks: string;
+      spend: string
+    }) => {
+      const platform = platformNames[d.publisher_platform] || d.publisher_platform;
+      const position = positionNames[d.platform_position] || d.platform_position;
+      return {
+        name: `${platform} ${position}`,
+        platform,
+        position,
+        impressions: parseInt(d.impressions) || 0,
+        clicks: parseInt(d.clicks) || 0,
+        spend: parseFloat(d.spend) || 0,
+        percentage: totalFormatImpressions > 0 ? (parseInt(d.impressions) / totalFormatImpressions) * 100 : 0,
+      };
+    }).sort((a: { percentage: number }, b: { percentage: number }) => b.percentage - a.percentage);
+
+    // Process impression device data
+    const impressionDeviceBreakdown = (impressionDeviceData.data || []).map((d: {
+      impression_device: string;
+      impressions: string;
+      clicks: string;
+      spend: string
+    }) => ({
+      name: impressionDeviceNames[d.impression_device] || d.impression_device,
+      impressions: parseInt(d.impressions) || 0,
+      clicks: parseInt(d.clicks) || 0,
+      spend: parseFloat(d.spend) || 0,
+      percentage: totalImpressionDeviceImpressions > 0 ? (parseInt(d.impressions) / totalImpressionDeviceImpressions) * 100 : 0,
+    })).sort((a: { percentage: number }, b: { percentage: number }) => b.percentage - a.percentage);
 
     return {
       success: true,
@@ -999,6 +1090,8 @@ export async function fetchPlacementBreakdown(
           spend: parseFloat(d.spend) || 0,
           percentage: totalDeviceImpressions > 0 ? (parseInt(d.impressions) / totalDeviceImpressions) * 100 : 0,
         })),
+        format: formatBreakdown,
+        impressionDevice: impressionDeviceBreakdown,
       },
     };
   } catch (error) {
