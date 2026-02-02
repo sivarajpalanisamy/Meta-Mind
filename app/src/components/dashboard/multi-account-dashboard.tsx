@@ -268,7 +268,7 @@ export function MultiAccountDashboard({
                                 : "text-muted-foreground"
                             }
                           >
-                            {metrics.roas.toFixed(2)}x
+                            {metrics.roas > 0 ? `${metrics.roas.toFixed(2)}x` : "N/A"}
                           </span>
                         </div>
                       </div>

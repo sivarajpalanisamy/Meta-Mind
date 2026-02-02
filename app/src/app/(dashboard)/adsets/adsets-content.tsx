@@ -262,7 +262,7 @@ export function AdSetsPageContent({ adAccounts, campaignId, campaignName }: AdSe
         />
         <MetricCard
           title="Avg ROAS"
-          value={`${avgRoas.toFixed(2)}x`}
+          value={avgRoas > 0 ? `${avgRoas.toFixed(2)}x` : "N/A"}
           icon={BarChart3}
           iconColor="text-orange-600"
           iconBgColor="bg-orange-100 dark:bg-orange-900/30"
@@ -418,7 +418,7 @@ export function AdSetsPageContent({ adAccounts, campaignId, campaignName }: AdSe
                       </td>
                       <td className="py-3 px-2 text-right text-sm">
                         <span className={adSet.roas >= 1 ? "text-emerald-600 font-medium" : "text-muted-foreground"}>
-                          {adSet.roas.toFixed(2)}x
+                          {adSet.roas > 0 ? `${adSet.roas.toFixed(2)}x` : "N/A"}
                         </span>
                       </td>
                     </tr>

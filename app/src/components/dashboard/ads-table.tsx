@@ -659,7 +659,7 @@ function StatusBadge({ status }: { status: string }) {
 
 function RoasBadge({ value }: { value: number }) {
   if (value === 0) {
-    return <span className="text-sm text-muted-foreground">-</span>;
+    return <span className="text-sm text-muted-foreground">N/A</span>;
   }
 
   const isGood = value >= 1;

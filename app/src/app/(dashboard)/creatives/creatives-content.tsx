@@ -381,7 +381,7 @@ export function CreativesPageContent({ adAccounts }: CreativesPageContentProps) 
         />
         <MetricCard
           title="Best ROAS"
-          value={`${totals.bestRoas.toFixed(2)}x`}
+          value={totals.bestRoas > 0 ? `${totals.bestRoas.toFixed(2)}x` : "N/A"}
           icon={BarChart3}
           iconColor="text-orange-600"
           iconBgColor="bg-orange-100 dark:bg-orange-900/30"
@@ -547,8 +547,8 @@ export function CreativesPageContent({ adAccounts }: CreativesPageContentProps) 
                   <MetricItem
                     icon={Trophy}
                     label="ROAS"
-                    value={`${selectedCreative.roas.toFixed(2)}x`}
-                    valueClass={selectedCreative.roas >= 1 ? "text-emerald-600" : "text-amber-600"}
+                    value={selectedCreative.roas > 0 ? `${selectedCreative.roas.toFixed(2)}x` : "N/A"}
+                    valueClass={selectedCreative.roas >= 1 ? "text-emerald-600" : selectedCreative.roas > 0 ? "text-amber-600" : "text-muted-foreground"}
                   />
                 </div>
               </div>
@@ -723,8 +723,8 @@ function CreativeCard({
             </div>
             <div className="flex items-center gap-1">
               <Trophy className="h-3 w-3 text-muted-foreground" />
-              <span className={cn("text-xs font-medium", creative.roas >= 1 ? "text-emerald-600" : "text-amber-600")}>
-                {creative.roas.toFixed(1)}x
+              <span className={cn("text-xs font-medium", creative.roas >= 1 ? "text-emerald-600" : creative.roas > 0 ? "text-amber-600" : "text-muted-foreground")}>
+                {creative.roas > 0 ? `${creative.roas.toFixed(1)}x` : "N/A"}
               </span>
             </div>
           </div>
@@ -824,8 +824,8 @@ function CreativeListItem({
         <p className="text-xs text-muted-foreground">Conv.</p>
       </div>
       <div className="text-right hidden md:block">
-        <p className={cn("text-sm font-semibold", creative.roas >= 1 ? "text-emerald-600" : "text-amber-600")}>
-          {creative.roas.toFixed(2)}x
+        <p className={cn("text-sm font-semibold", creative.roas >= 1 ? "text-emerald-600" : creative.roas > 0 ? "text-amber-600" : "text-muted-foreground")}>
+          {creative.roas > 0 ? `${creative.roas.toFixed(2)}x` : "N/A"}
         </p>
         <p className="text-xs text-muted-foreground">ROAS</p>
       </div>

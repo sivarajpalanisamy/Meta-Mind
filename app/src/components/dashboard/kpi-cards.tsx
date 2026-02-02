@@ -45,8 +45,8 @@ export function KpiCards({
     },
     {
       title: "ROAS",
-      value: `${roas.toFixed(2)}x`,
-      trend: trends?.roas,
+      value: roas > 0 ? `${roas.toFixed(2)}x` : "N/A",
+      trend: roas > 0 ? trends?.roas : undefined,
       icon: BarChart3,
       color: "text-green-600",
       bgColor: "bg-green-50",

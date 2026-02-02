@@ -143,9 +143,11 @@ export function DateComparison({
         },
         {
           label: "ROAS",
-          current: `${comparisonData.current.roas.toFixed(2)}x`,
-          previous: `${comparisonData.previous.roas.toFixed(2)}x`,
-          change: calculateChange(comparisonData.current.roas, comparisonData.previous.roas),
+          current: comparisonData.current.roas > 0 ? `${comparisonData.current.roas.toFixed(2)}x` : "N/A",
+          previous: comparisonData.previous.roas > 0 ? `${comparisonData.previous.roas.toFixed(2)}x` : "N/A",
+          change: comparisonData.current.roas > 0 && comparisonData.previous.roas > 0
+            ? calculateChange(comparisonData.current.roas, comparisonData.previous.roas)
+            : 0,
         },
       ]
     : [];
