@@ -44,32 +44,34 @@ export function NavTabs({ tabs = defaultTabs, showIcons = true }: NavTabsProps) 
   };
 
   return (
-    <nav className="flex items-center gap-1 p-1 bg-muted/50 rounded-xl">
-      {tabs.map((tab) => {
-        const active = isActive(tab);
-        const Icon = tab.icon;
+    <div className="overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
+      <nav className="flex items-center gap-1 p-1 bg-muted/50 rounded-xl min-w-max">
+        {tabs.map((tab) => {
+          const active = isActive(tab);
+          const Icon = tab.icon;
 
-        return (
-          <Link
-            key={tab.id}
-            href={tab.href}
-            className={`
-              flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all
-              ${
-                active
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              }
-            `}
-          >
-            {showIcons && Icon && (
-              <Icon className={`h-4 w-4 ${active ? "" : "opacity-70"}`} />
-            )}
-            <span className="hidden sm:inline">{tab.label}</span>
-          </Link>
-        );
-      })}
-    </nav>
+          return (
+            <Link
+              key={tab.id}
+              href={tab.href}
+              className={`
+                flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-lg text-sm font-medium transition-all
+                ${
+                  active
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }
+              `}
+            >
+              {showIcons && Icon && (
+                <Icon className={`h-5 w-5 sm:h-4 sm:w-4 flex-shrink-0 ${active ? "" : "opacity-70"}`} />
+              )}
+              <span className="hidden sm:inline">{tab.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
   );
 }
 
@@ -89,27 +91,29 @@ export function NavTabsSimple({
   };
 
   return (
-    <div className="flex items-center gap-1 p-1 bg-muted rounded-lg">
-      {tabs.map((tab) => {
-        const active = isActive(tab);
+    <div className="overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div className="flex items-center gap-1 p-1 bg-muted rounded-lg min-w-max">
+        {tabs.map((tab) => {
+          const active = isActive(tab);
 
-        return (
-          <Link
-            key={tab.id}
-            href={tab.href}
-            className={`
-              px-3 py-1.5 rounded-md text-xs font-medium transition-all
-              ${
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }
-            `}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
+          return (
+            <Link
+              key={tab.id}
+              href={tab.href}
+              className={`
+                px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 flex items-center justify-center rounded-md text-xs font-medium transition-all whitespace-nowrap
+                ${
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }
+              `}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -215,14 +215,14 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
   }
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className="space-y-3 sm:space-y-4 animate-fade-in">
       {/* Header Controls */}
-      <div className="flex flex-col gap-4 p-4 bg-card rounded-xl border border-border/50 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:gap-4 p-3 sm:p-4 bg-card rounded-xl border border-border/50 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           {/* Account Selector & Sync */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 p-1 pr-3 bg-muted/50 rounded-lg border border-border/50">
-              <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <div className="flex items-center gap-2 p-1 pr-2 sm:pr-3 bg-muted/50 rounded-lg border border-border/50 min-w-0 flex-1 sm:flex-none">
+              <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <svg
                   className="h-4 w-4 text-primary"
                   viewBox="0 0 24 24"
@@ -234,7 +234,7 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
               <select
                 value={selectedAccount || ""}
                 onChange={(e) => setSelectedAccount(e.target.value)}
-                className="h-8 bg-transparent text-sm font-medium focus:outline-none cursor-pointer min-w-[140px]"
+                className="h-9 sm:h-8 bg-transparent text-sm font-medium focus:outline-none cursor-pointer min-w-0 flex-1 sm:min-w-[140px]"
               >
                 {adAccounts.map((account) => (
                   <option key={account.id} value={account.id}>
@@ -254,7 +254,7 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
 
             {/* Last synced indicator */}
             {selectedAccountData?.last_synced_at && (
-              <span className="text-xs text-muted-foreground hidden md:inline">
+              <span className="text-xs text-muted-foreground hidden lg:inline">
                 Last sync: {new Date(selectedAccountData.last_synced_at).toLocaleString("en-IN", {
                   month: "short",
                   day: "numeric",
@@ -269,10 +269,9 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
           <div className="flex items-center gap-2">
             <DateRangePicker value={dateRange} onChange={setDateRange} />
             <Link href="/accounts/add">
-              <Button variant="outline" size="sm" className="h-9 rounded-lg border-border/50">
-                <Plus className="h-4 w-4 mr-1.5" />
+              <Button variant="outline" size="sm" className="h-10 sm:h-9 px-3 sm:px-4 rounded-lg border-border/50">
+                <Plus className="h-4 w-4 sm:mr-1.5" />
                 <span className="hidden sm:inline">Add Account</span>
-                <span className="sm:hidden">Add</span>
               </Button>
             </Link>
           </div>
@@ -323,7 +322,7 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
       />
 
       {/* Charts Row - Area Chart + Gauge */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 sm:gap-3">
         <div className="lg:col-span-2">
           <AreaChart
             title="Performance Trend"
@@ -348,7 +347,7 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
       </div>
 
       {/* Distribution Cards Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3">
         <SpendByObjectiveCard
           items={objectiveData.map((item) => ({
             name: item.name,
@@ -383,7 +382,7 @@ export function DashboardContent({ adAccounts, userEmail }: DashboardContentProp
       </div>
 
       {/* Campaign / Ad Set / Ads Drill-down */}
-      <div className="mt-4">
+      <div className="mt-3 sm:mt-4">
         {selectedAdSet ? (
           <AdsTable
             accountId={selectedAccount!}

@@ -183,24 +183,24 @@ export function AdsTable({
 
   return (
     <Card className="border-0 shadow-sm">
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+      <CardHeader className="pb-4 px-4 sm:px-6">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Button
               variant="ghost"
               size="sm"
               onClick={onBack}
-              className="h-8 w-8 p-0 hover:bg-muted"
+              className="h-10 w-10 sm:h-8 sm:w-8 p-0 hover:bg-muted flex-shrink-0"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
             </Button>
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-pink-500/10 flex items-center justify-center">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="h-8 w-8 rounded-lg bg-pink-500/10 flex items-center justify-center flex-shrink-0">
                 <ImageIcon className="h-4 w-4 text-pink-600" />
               </div>
-              <div>
-                <CardTitle className="text-base font-semibold">Ads & Creatives</CardTitle>
-                <p className="text-xs text-muted-foreground">
+              <div className="min-w-0">
+                <CardTitle className="text-sm sm:text-base font-semibold">Ads & Creatives</CardTitle>
+                <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
                   {adSetName} · {ads.length} ads
                 </p>
               </div>
@@ -211,10 +211,10 @@ export function AdsTable({
             size="sm"
             onClick={fetchAds}
             disabled={isLoading}
-            className="h-8"
+            className="h-10 sm:h-8 px-3 sm:px-4 flex-shrink-0"
           >
-            <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", isLoading && "animate-spin")} />
-            Refresh
+            <RefreshCw className={cn("h-4 w-4 sm:h-3.5 sm:w-3.5 sm:mr-1.5", isLoading && "animate-spin")} />
+            <span className="hidden sm:inline">Refresh</span>
           </Button>
         </div>
       </CardHeader>
@@ -313,13 +313,13 @@ function AdCard({
       {/* Ad Row */}
       <div
         className={cn(
-          "group flex items-center gap-4 p-4 cursor-pointer transition-colors",
+          "group flex items-center gap-3 sm:gap-4 p-3 sm:p-4 min-h-[72px] cursor-pointer transition-colors",
           isExpanded ? "bg-muted/50" : "hover:bg-muted/30"
         )}
         onClick={onToggleExpand}
       >
         {/* Thumbnail */}
-        <div className="w-16 h-16 rounded-lg bg-muted flex-shrink-0 overflow-hidden border border-border/50">
+        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg bg-muted flex-shrink-0 overflow-hidden border border-border/50">
           {ad.creative.thumbnailUrl ? (
             <img
               src={ad.creative.thumbnailUrl}
@@ -328,32 +328,37 @@ function AdCard({
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-pink-50 dark:bg-pink-900/20">
-              <ImageIcon className="h-6 w-6 text-pink-400" />
+              <ImageIcon className="h-5 w-5 sm:h-6 sm:w-6 text-pink-400" />
             </div>
           )}
         </div>
 
         {/* Ad Info */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <p className="font-medium text-sm truncate group-hover:text-primary transition-colors" title={ad.name}>
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <p className="font-medium text-xs sm:text-sm truncate group-hover:text-primary transition-colors" title={ad.name}>
               {ad.name}
             </p>
             <StatusBadge status={ad.status} />
           </div>
           {ad.creative.title && (
-            <p className="text-xs text-muted-foreground truncate">
+            <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
               {ad.creative.title}
             </p>
           )}
+          {/* Mobile-only metrics summary */}
+          <div className="flex items-center gap-3 mt-1 md:hidden">
+            <span className="text-xs font-semibold">{formatCurrency(ad.spend, currency)}</span>
+            <span className="text-xs text-muted-foreground">CTR: {ad.ctr.toFixed(2)}%</span>
+          </div>
           {ad.creative.callToAction && (
-            <Badge variant="outline" className="text-[10px] mt-1 px-1.5 py-0">
+            <Badge variant="outline" className="text-[10px] mt-1 px-1.5 py-0 hidden sm:inline-flex">
               {ad.creative.callToAction.replace(/_/g, " ")}
             </Badge>
           )}
         </div>
 
-        {/* Metrics */}
+        {/* Metrics - Desktop only */}
         <div className="hidden md:flex items-center gap-4 text-sm">
           <MetricCell label="Spend" value={formatCurrency(ad.spend, currency)} icon={DollarSign} />
           <MetricCell label="Impr." value={formatNumber(ad.impressions)} icon={Eye} />
@@ -375,7 +380,7 @@ function AdCard({
               )}
             </div>
           </div>
-          <div className="text-right min-w-[60px]">
+          <div className="text-right min-w-[60px] hidden lg:block">
             <p className="text-xs text-muted-foreground mb-0.5">ROAS</p>
             <RoasBadge value={ad.roas} />
           </div>
@@ -400,8 +405,8 @@ function AdCard({
               </div>
             </div>
           ) : (
-            <div className="p-4">
-              <div className="grid gap-4 md:grid-cols-3">
+            <div className="p-3 sm:p-4">
+              <div className="grid gap-3 sm:gap-4 grid-cols-1 md:grid-cols-3">
                 {/* Creative Analytics */}
                 <CreativeAnalytics ad={ad} currency={currency} />
 

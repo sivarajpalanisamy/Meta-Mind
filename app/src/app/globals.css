@@ -197,13 +197,18 @@
     @apply bg-background text-foreground antialiased;
   }
 
-  /* Typography Scale from Design Guide */
+  /* ===== RESPONSIVE TYPOGRAPHY ===== */
+  /* Mobile-first typography that scales up */
   h1 {
-    @apply text-2xl font-semibold tracking-tight;
+    @apply text-xl sm:text-2xl font-semibold tracking-tight;
   }
 
   h2 {
-    @apply text-lg font-medium;
+    @apply text-base sm:text-lg font-medium;
+  }
+
+  h3 {
+    @apply text-sm sm:text-base font-medium;
   }
 
   /* Custom scrollbar for modern feel */
@@ -229,6 +234,30 @@
 }
 
 @layer utilities {
+  /* ===== SCROLLBAR HIDE ===== */
+  /* Hide scrollbar while maintaining scroll functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;      /* Firefox */
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;              /* Chrome, Safari, Opera */
+  }
+
+  /* ===== TOUCH TARGET ===== */
+  /* Minimum touch target size for mobile (44x44px per Apple/Google guidelines) */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* ===== MOBILE SPACING ===== */
+  /* Responsive container padding */
+  .container-mobile {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+
   /* Card shadows - Salytics style */
   .shadow-card {
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03);

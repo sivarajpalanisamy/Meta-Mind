@@ -209,79 +209,84 @@ export function CampaignTable({ accountId, dateRange, onCampaignClick }: Campaig
           </div>
         ) : (
           <div className="space-y-2">
-            {/* Table Header */}
-            <div className="flex items-center px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              <div className="flex-1 min-w-[200px]">
-                <SortButton
-                  label="Campaign"
-                  field="name"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                  align="left"
-                />
-              </div>
-              <div className="w-20 text-center">Status</div>
-              <div className="w-24 text-right">
-                <SortButton
-                  label="Spend"
-                  field="spend"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-20 text-right">
-                <SortButton
-                  label="Impr."
-                  field="impressions"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-20 text-right">
-                <SortButton
-                  label="Reach"
-                  field="reach"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-28 text-right">
-                <SortButton
-                  label="Results"
-                  field="results"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-28 text-right">
-                <SortButton
-                  label="Cost/Result"
-                  field="costPerResult"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-8" />
-            </div>
+            {/* Scrollable container for mobile */}
+            <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+              <div className="min-w-[600px] sm:min-w-0">
+                {/* Table Header */}
+                <div className="flex items-center px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  <div className="flex-1 min-w-[140px] sm:min-w-[200px]">
+                    <SortButton
+                      label="Campaign"
+                      field="name"
+                      currentField={sortField}
+                      direction={sortDirection}
+                      onSort={handleSort}
+                      align="left"
+                    />
+                  </div>
+                  <div className="w-16 sm:w-20 text-center">Status</div>
+                  <div className="w-20 sm:w-24 text-right">
+                    <SortButton
+                      label="Spend"
+                      field="spend"
+                      currentField={sortField}
+                      direction={sortDirection}
+                      onSort={handleSort}
+                    />
+                  </div>
+                  <div className="w-16 sm:w-20 text-right hidden md:block">
+                    <SortButton
+                      label="Impr."
+                      field="impressions"
+                      currentField={sortField}
+                      direction={sortDirection}
+                      onSort={handleSort}
+                    />
+                  </div>
+                  <div className="w-16 sm:w-20 text-right hidden md:block">
+                    <SortButton
+                      label="Reach"
+                      field="reach"
+                      currentField={sortField}
+                      direction={sortDirection}
+                      onSort={handleSort}
+                    />
+                  </div>
+                  <div className="w-20 sm:w-28 text-right">
+                    <SortButton
+                      label="Results"
+                      field="results"
+                      currentField={sortField}
+                      direction={sortDirection}
+                      onSort={handleSort}
+                    />
+                  </div>
+                  <div className="w-24 sm:w-28 text-right hidden lg:block">
+                    <SortButton
+                      label="Cost/Result"
+                      field="costPerResult"
+                      currentField={sortField}
+                      direction={sortDirection}
+                      onSort={handleSort}
+                    />
+                  </div>
+                  <div className="w-6 sm:w-8" />
+                </div>
 
-            <Separator />
+                <Separator />
 
-            {/* Campaign Rows */}
-            <div className="space-y-2">
-              {sortedCampaigns.map((campaign) => (
-                <CampaignRow
-                  key={campaign.id}
-                  campaign={campaign}
-                  currency={currency}
-                  onClick={onCampaignClick}
-                />
-              ))}
+                {/* Campaign Rows */}
+                <div className="space-y-2">
+                  {sortedCampaigns.map((campaign) => (
+                    <CampaignRow
+                      key={campaign.id}
+                      campaign={campaign}
+                      currency={currency}
+                      onClick={onCampaignClick}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -315,76 +320,76 @@ function CampaignRow({
   return (
     <div
       className={cn(
-        "group flex items-center px-4 py-3 rounded-lg border border-transparent",
+        "group flex items-center px-3 sm:px-4 py-3 rounded-lg border border-transparent min-h-[56px]",
         "hover:border-border hover:bg-muted/30 hover:shadow-sm transition-all",
-        onClick && "cursor-pointer"
+        onClick && "cursor-pointer active:bg-muted/50"
       )}
       onClick={() => onClick?.({ id: campaign.id, name: campaign.name })}
     >
       {/* Campaign Info */}
-      <div className="flex-1 min-w-[200px] flex items-center gap-3">
+      <div className="flex-1 min-w-[140px] sm:min-w-[200px] flex items-center gap-2 sm:gap-3">
         <div className={cn(
-          "h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0",
+          "h-8 w-8 sm:h-10 sm:w-10 rounded-lg flex items-center justify-center flex-shrink-0",
           "bg-primary/10 group-hover:bg-primary/20 transition-colors"
         )}>
-          <ObjectiveIcon className="h-5 w-5 text-primary" />
+          <ObjectiveIcon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
         </div>
         <div className="min-w-0 flex-1">
           <p
-            className="text-sm font-medium truncate group-hover:text-primary transition-colors"
+            className="text-xs sm:text-sm font-medium truncate group-hover:text-primary transition-colors"
             title={campaign.name}
           >
             {campaign.name}
           </p>
-          <p className="text-xs text-muted-foreground">{campaign.objective}</p>
+          <p className="text-[10px] sm:text-xs text-muted-foreground">{campaign.objective}</p>
         </div>
       </div>
 
       {/* Status */}
-      <div className="w-20 flex justify-center">
+      <div className="w-16 sm:w-20 flex justify-center">
         <StatusBadge status={campaign.status} />
       </div>
 
       {/* Spend */}
-      <div className="w-24 text-right">
-        <span className="text-sm font-semibold">
+      <div className="w-20 sm:w-24 text-right">
+        <span className="text-xs sm:text-sm font-semibold">
           {formatCurrency(campaign.spend, currency)}
         </span>
       </div>
 
-      {/* Impressions */}
-      <div className="w-20 text-right">
+      {/* Impressions - Hidden on mobile */}
+      <div className="w-16 sm:w-20 text-right hidden md:block">
         <span className="text-sm text-muted-foreground">
           {formatNumber(campaign.impressions)}
         </span>
       </div>
 
-      {/* Reach */}
-      <div className="w-20 text-right">
+      {/* Reach - Hidden on mobile */}
+      <div className="w-16 sm:w-20 text-right hidden md:block">
         <span className="text-sm text-muted-foreground">
           {formatNumber(campaign.reach)}
         </span>
       </div>
 
       {/* Results */}
-      <div className="w-28 text-right">
+      <div className="w-20 sm:w-28 text-right">
         {campaign.results > 0 ? (
-          <div className="flex items-center justify-end gap-1.5">
-            <ResultIcon className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-sm font-semibold">{campaign.results}</span>
-            <span className="text-xs text-muted-foreground hidden sm:inline">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5">
+            <ResultIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground" />
+            <span className="text-xs sm:text-sm font-semibold">{campaign.results}</span>
+            <span className="text-xs text-muted-foreground hidden lg:inline">
               {campaign.resultType.length > 8
                 ? campaign.resultType.substring(0, 8) + "."
                 : campaign.resultType}
             </span>
           </div>
         ) : (
-          <span className="text-sm text-muted-foreground">-</span>
+          <span className="text-xs sm:text-sm text-muted-foreground">-</span>
         )}
       </div>
 
-      {/* Cost per Result */}
-      <div className="w-28 text-right">
+      {/* Cost per Result - Hidden on mobile/tablet */}
+      <div className="w-24 sm:w-28 text-right hidden lg:block">
         {campaign.costPerResult > 0 ? (
           <div className="flex items-center justify-end gap-1.5">
             <span className="text-sm font-semibold">
@@ -409,9 +414,9 @@ function CampaignRow({
       </div>
 
       {/* Arrow */}
-      <div className="w-8 flex justify-end">
+      <div className="w-6 sm:w-8 flex justify-end">
         {onClick && (
-          <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground opacity-50 sm:opacity-0 group-hover:opacity-100 transition-opacity" />
         )}
       </div>
     </div>

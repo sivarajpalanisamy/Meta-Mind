@@ -58,13 +58,13 @@ export function SpendByObjectiveCard({
 
   return (
     <Card className="border-0 shadow-sm">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium">Spend by Objective</CardTitle>
-          <span className="text-sm font-semibold">{totalFormatted}</span>
+      <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-xs sm:text-sm font-medium">Spend by Objective</CardTitle>
+          <span className="text-xs sm:text-sm font-semibold">{totalFormatted}</span>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 sm:space-y-4 px-3 sm:px-6">
         {/* Segmented Progress Bar */}
         <div className="h-3 rounded-full overflow-hidden flex bg-muted">
           {items.map((item, index) => {
@@ -100,20 +100,20 @@ export function SpendByObjectiveCard({
             return (
               <div
                 key={item.name}
-                className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
+                className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
               >
                 <div className={cn(
-                  "h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0",
+                  "h-8 w-8 sm:h-9 sm:w-9 rounded-lg flex items-center justify-center flex-shrink-0",
                   config.bgColor.replace("bg-", "bg-").replace("500", "100"),
                   "dark:bg-opacity-20"
                 )}>
-                  <Icon className={cn("h-4 w-4", config.color)} />
+                  <Icon className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", config.color)} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-muted-foreground truncate">{item.name}</p>
-                  <p className="text-sm font-semibold">{item.formattedValue}</p>
+                  <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{item.name}</p>
+                  <p className="text-xs sm:text-sm font-semibold">{item.formattedValue}</p>
                 </div>
-                <span className="text-xs font-medium text-muted-foreground">
+                <span className="text-[10px] sm:text-xs font-medium text-muted-foreground">
                   {percentage.toFixed(0)}%
                 </span>
               </div>

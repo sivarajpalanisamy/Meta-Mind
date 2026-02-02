@@ -66,16 +66,16 @@ export function ResultsByCampaignCard({
 
   return (
     <Card className="border-0 shadow-sm">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium">Results by Campaign</CardTitle>
+      <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-xs sm:text-sm font-medium">Results by Campaign</CardTitle>
           <div className="flex items-center gap-1.5">
-            <TrendingUp className="h-4 w-4 text-emerald-500" />
-            <span className="text-lg font-bold">{total.toLocaleString()}</span>
+            <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-500" />
+            <span className="text-base sm:text-lg font-bold">{total.toLocaleString()}</span>
           </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="space-y-2 px-3 sm:px-6">
         {displayItems.map((item, index) => {
           const percentage = total > 0 ? (item.value / total) * 100 : 0;
           const config = RESULT_TYPE_CONFIG[item.type || ""] || { icon: Target, color: "text-gray-600" };
@@ -86,7 +86,7 @@ export function ResultsByCampaignCard({
             <div
               key={`${item.name}-${index}`}
               className={cn(
-                "group p-3 rounded-lg border border-border/50 bg-card hover:border-border hover:shadow-sm transition-all",
+                "group p-2 sm:p-3 rounded-lg border border-border/50 bg-card hover:border-border hover:shadow-sm transition-all",
                 isClickable && "cursor-pointer hover:border-primary/50 hover:bg-primary/5"
               )}
               onClick={() => isClickable && handleCampaignClick(item)}
@@ -100,10 +100,10 @@ export function ResultsByCampaignCard({
               }}
             >
               {/* Campaign Name */}
-              <div className="flex items-start justify-between gap-2 mb-2">
+              <div className="flex items-start justify-between gap-2 mb-1.5 sm:mb-2">
                 <p
                   className={cn(
-                    "text-sm font-medium leading-tight line-clamp-1 flex-1",
+                    "text-xs sm:text-sm font-medium leading-tight line-clamp-1 flex-1",
                     isClickable && "group-hover:text-primary transition-colors"
                   )}
                   title={item.name}
@@ -111,7 +111,7 @@ export function ResultsByCampaignCard({
                   {item.name}
                 </p>
                 <div className="flex items-center gap-1.5">
-                  <Badge variant="secondary" className="text-xs px-1.5 py-0 flex-shrink-0">
+                  <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 py-0 flex-shrink-0">
                     {percentage.toFixed(0)}%
                   </Badge>
                   {isClickable && (
@@ -122,17 +122,17 @@ export function ResultsByCampaignCard({
 
               {/* Result Value */}
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Icon className={cn("h-4 w-4", config.color)} />
-                  <span className="text-lg font-bold">{item.value.toLocaleString()}</span>
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <Icon className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", config.color)} />
+                  <span className="text-base sm:text-lg font-bold">{item.value.toLocaleString()}</span>
                   {item.type && (
-                    <span className="text-xs text-muted-foreground">{item.type}</span>
+                    <span className="text-[10px] sm:text-xs text-muted-foreground">{item.type}</span>
                   )}
                 </div>
               </div>
 
               {/* Mini progress indicator */}
-              <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
+              <div className="mt-1.5 sm:mt-2 h-1 rounded-full bg-muted overflow-hidden">
                 <div
                   className="h-full bg-primary/60 rounded-full transition-all"
                   style={{ width: `${percentage}%` }}

@@ -136,24 +136,24 @@ export function AdSetTable({
 
   return (
     <Card className="border-0 shadow-sm">
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+      <CardHeader className="pb-4 px-4 sm:px-6">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Button
               variant="ghost"
               size="sm"
               onClick={onBack}
-              className="h-8 w-8 p-0 hover:bg-muted"
+              className="h-10 w-10 sm:h-8 sm:w-8 p-0 hover:bg-muted flex-shrink-0"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
             </Button>
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-purple-500/10 flex items-center justify-center">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="h-8 w-8 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
                 <Layers className="h-4 w-4 text-purple-600" />
               </div>
-              <div>
-                <CardTitle className="text-base font-semibold">Ad Sets</CardTitle>
-                <p className="text-xs text-muted-foreground">
+              <div className="min-w-0">
+                <CardTitle className="text-sm sm:text-base font-semibold">Ad Sets</CardTitle>
+                <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
                   {campaignName} · {adSets.length} ad sets
                 </p>
               </div>
@@ -164,10 +164,10 @@ export function AdSetTable({
             size="sm"
             onClick={fetchAdSets}
             disabled={isLoading}
-            className="h-8"
+            className="h-10 sm:h-8 px-3 sm:px-4 flex-shrink-0"
           >
-            <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", isLoading && "animate-spin")} />
-            Refresh
+            <RefreshCw className={cn("h-4 w-4 sm:h-3.5 sm:w-3.5 sm:mr-1.5", isLoading && "animate-spin")} />
+            <span className="hidden sm:inline">Refresh</span>
           </Button>
         </div>
       </CardHeader>
@@ -211,129 +211,131 @@ export function AdSetTable({
             </p>
           </div>
         ) : (
-          <div className="space-y-2">
-            {/* Table Header */}
-            <div className="flex items-center px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              <div className="flex-1 min-w-[180px]">
-                <SortButton
-                  label="Ad Set"
-                  field="name"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                  align="left"
-                />
+          <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+            <div className="min-w-[500px] sm:min-w-0 space-y-2">
+              {/* Table Header */}
+              <div className="flex items-center px-3 sm:px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                <div className="flex-1 min-w-[140px] sm:min-w-[180px]">
+                  <SortButton
+                    label="Ad Set"
+                    field="name"
+                    currentField={sortField}
+                    direction={sortDirection}
+                    onSort={handleSort}
+                    align="left"
+                  />
+                </div>
+                <div className="w-16 sm:w-20 text-center">Status</div>
+                <div className="w-20 sm:w-24 text-right">
+                  <SortButton
+                    label="Spend"
+                    field="spend"
+                    currentField={sortField}
+                    direction={sortDirection}
+                    onSort={handleSort}
+                  />
+                </div>
+                <div className="w-16 sm:w-20 text-right hidden md:block">
+                  <SortButton
+                    label="Impr."
+                    field="impressions"
+                    currentField={sortField}
+                    direction={sortDirection}
+                    onSort={handleSort}
+                  />
+                </div>
+                <div className="w-16 sm:w-20 text-right hidden md:block">
+                  <SortButton
+                    label="Clicks"
+                    field="clicks"
+                    currentField={sortField}
+                    direction={sortDirection}
+                    onSort={handleSort}
+                  />
+                </div>
+                <div className="w-16 sm:w-20 text-right hidden lg:block">
+                  <SortButton
+                    label="CTR"
+                    field="ctr"
+                    currentField={sortField}
+                    direction={sortDirection}
+                    onSort={handleSort}
+                  />
+                </div>
+                <div className="w-16 sm:w-20 text-right">
+                  <SortButton
+                    label="Conv."
+                    field="conversions"
+                    currentField={sortField}
+                    direction={sortDirection}
+                    onSort={handleSort}
+                  />
+                </div>
+                <div className="w-16 sm:w-20 text-right hidden lg:block">
+                  <SortButton
+                    label="ROAS"
+                    field="roas"
+                    currentField={sortField}
+                    direction={sortDirection}
+                    onSort={handleSort}
+                  />
+                </div>
+                <div className="w-6 sm:w-8" />
               </div>
-              <div className="w-20 text-center">Status</div>
-              <div className="w-24 text-right">
-                <SortButton
-                  label="Spend"
-                  field="spend"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-20 text-right">
-                <SortButton
-                  label="Impr."
-                  field="impressions"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-20 text-right">
-                <SortButton
-                  label="Clicks"
-                  field="clicks"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-20 text-right">
-                <SortButton
-                  label="CTR"
-                  field="ctr"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-20 text-right">
-                <SortButton
-                  label="Conv."
-                  field="conversions"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-20 text-right">
-                <SortButton
-                  label="ROAS"
-                  field="roas"
-                  currentField={sortField}
-                  direction={sortDirection}
-                  onSort={handleSort}
-                />
-              </div>
-              <div className="w-8" />
-            </div>
 
-            <Separator />
+              <Separator />
 
-            {/* Ad Set Rows */}
-            <div className="space-y-2">
-              {sortedAdSets.map((adSet) => (
-                <AdSetRow
-                  key={adSet.id}
-                  adSet={adSet}
-                  currency={currency}
-                  onClick={onAdSetClick}
-                />
-              ))}
-            </div>
+              {/* Ad Set Rows */}
+              <div className="space-y-2">
+                {sortedAdSets.map((adSet) => (
+                  <AdSetRow
+                    key={adSet.id}
+                    adSet={adSet}
+                    currency={currency}
+                    onClick={onAdSetClick}
+                  />
+                ))}
+              </div>
 
-            {/* Totals Row */}
-            <Separator className="my-3" />
-            <div className="flex items-center px-4 py-3 bg-muted/30 rounded-lg">
-              <div className="flex-1 min-w-[180px]">
-                <span className="text-sm font-semibold">
-                  Total ({adSets.length} ad sets)
-                </span>
+              {/* Totals Row */}
+              <Separator className="my-3" />
+              <div className="flex items-center px-3 sm:px-4 py-3 bg-muted/30 rounded-lg">
+                <div className="flex-1 min-w-[140px] sm:min-w-[180px]">
+                  <span className="text-xs sm:text-sm font-semibold">
+                    Total ({adSets.length} ad sets)
+                  </span>
+                </div>
+                <div className="w-16 sm:w-20" />
+                <div className="w-20 sm:w-24 text-right">
+                  <span className="text-xs sm:text-sm font-bold">
+                    {formatCurrency(totals.spend, currency)}
+                  </span>
+                </div>
+                <div className="w-16 sm:w-20 text-right hidden md:block">
+                  <span className="text-xs sm:text-sm font-semibold">
+                    {formatNumber(totals.impressions)}
+                  </span>
+                </div>
+                <div className="w-16 sm:w-20 text-right hidden md:block">
+                  <span className="text-xs sm:text-sm font-semibold">
+                    {formatNumber(totals.clicks)}
+                  </span>
+                </div>
+                <div className="w-16 sm:w-20 text-right hidden lg:block">
+                  <span className="text-xs sm:text-sm font-semibold">
+                    {totals.impressions > 0
+                      ? ((totals.clicks / totals.impressions) * 100).toFixed(2)
+                      : "0.00"}%
+                  </span>
+                </div>
+                <div className="w-16 sm:w-20 text-right">
+                  <span className="text-xs sm:text-sm font-bold">
+                    {totals.conversions}
+                  </span>
+                </div>
+                <div className="w-16 sm:w-20 hidden lg:block" />
+                <div className="w-6 sm:w-8" />
               </div>
-              <div className="w-20" />
-              <div className="w-24 text-right">
-                <span className="text-sm font-bold">
-                  {formatCurrency(totals.spend, currency)}
-                </span>
-              </div>
-              <div className="w-20 text-right">
-                <span className="text-sm font-semibold">
-                  {formatNumber(totals.impressions)}
-                </span>
-              </div>
-              <div className="w-20 text-right">
-                <span className="text-sm font-semibold">
-                  {formatNumber(totals.clicks)}
-                </span>
-              </div>
-              <div className="w-20 text-right">
-                <span className="text-sm font-semibold">
-                  {totals.impressions > 0
-                    ? ((totals.clicks / totals.impressions) * 100).toFixed(2)
-                    : "0.00"}%
-                </span>
-              </div>
-              <div className="w-20 text-right">
-                <span className="text-sm font-bold">
-                  {totals.conversions}
-                </span>
-              </div>
-              <div className="w-20" />
-              <div className="w-8" />
             </div>
           </div>
         )}
@@ -365,65 +367,65 @@ function AdSetRow({
   return (
     <div
       className={cn(
-        "group flex items-center px-4 py-3 rounded-lg border border-transparent",
+        "group flex items-center px-3 sm:px-4 py-3 min-h-[56px] rounded-lg border border-transparent",
         "hover:border-border hover:bg-muted/30 hover:shadow-sm transition-all",
         onClick && "cursor-pointer"
       )}
       onClick={() => onClick?.({ id: adSet.id, name: adSet.name })}
     >
       {/* Ad Set Info */}
-      <div className="flex-1 min-w-[180px] flex items-center gap-3">
+      <div className="flex-1 min-w-[140px] sm:min-w-[180px] flex items-center gap-2 sm:gap-3">
         <div className={cn(
-          "h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0",
+          "h-8 w-8 sm:h-10 sm:w-10 rounded-lg flex items-center justify-center flex-shrink-0",
           "bg-purple-500/10 group-hover:bg-purple-500/20 transition-colors"
         )}>
-          <Users className="h-5 w-5 text-purple-600" />
+          <Users className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600" />
         </div>
         <div className="min-w-0 flex-1">
           <p
-            className="text-sm font-medium truncate group-hover:text-primary transition-colors"
+            className="text-xs sm:text-sm font-medium truncate group-hover:text-primary transition-colors"
             title={adSet.name}
           >
             {adSet.name}
           </p>
-          <p className="text-xs text-muted-foreground">Audience Targeting</p>
+          <p className="text-[10px] sm:text-xs text-muted-foreground hidden sm:block">Audience Targeting</p>
         </div>
       </div>
 
       {/* Status */}
-      <div className="w-20 flex justify-center">
+      <div className="w-16 sm:w-20 flex justify-center">
         <StatusBadge status={adSet.status} />
       </div>
 
       {/* Spend */}
-      <div className="w-24 text-right">
-        <span className="text-sm font-semibold">
+      <div className="w-20 sm:w-24 text-right">
+        <span className="text-xs sm:text-sm font-semibold">
           {formatCurrency(adSet.spend, currency)}
         </span>
       </div>
 
-      {/* Impressions */}
-      <div className="w-20 text-right">
-        <span className="text-sm text-muted-foreground">
+      {/* Impressions - Hidden on mobile */}
+      <div className="w-16 sm:w-20 text-right hidden md:block">
+        <span className="text-xs sm:text-sm text-muted-foreground">
           {formatNumber(adSet.impressions)}
         </span>
       </div>
 
-      {/* Clicks */}
-      <div className="w-20 text-right">
+      {/* Clicks - Hidden on mobile */}
+      <div className="w-16 sm:w-20 text-right hidden md:block">
         <div className="flex items-center justify-end gap-1">
-          <MousePointerClick className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">
+          <MousePointerClick className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground" />
+          <span className="text-xs sm:text-sm text-muted-foreground">
             {formatNumber(adSet.clicks)}
           </span>
         </div>
       </div>
 
-      {/* CTR */}
-      <div className="w-20 text-right">
+      {/* CTR - Hidden on mobile and tablet */}
+      <div className="w-16 sm:w-20 text-right hidden lg:block">
         {adSet.ctr > 0 ? (
           <div className="flex items-center justify-end gap-1.5">
-            <span className="text-sm font-semibold">
+            <span className="text-xs sm:text-sm font-semibold">
               {adSet.ctr.toFixed(2)}%
             </span>
             {ctrPerformance && (
@@ -440,29 +442,29 @@ function AdSetRow({
             )}
           </div>
         ) : (
-          <span className="text-sm text-muted-foreground">-</span>
+          <span className="text-xs sm:text-sm text-muted-foreground">-</span>
         )}
       </div>
 
       {/* Conversions */}
-      <div className="w-20 text-right">
+      <div className="w-16 sm:w-20 text-right">
         {adSet.conversions > 0 ? (
           <div className="flex items-center justify-end gap-1">
-            <Target className="h-3.5 w-3.5 text-emerald-600" />
-            <span className="text-sm font-semibold">{adSet.conversions}</span>
+            <Target className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-600" />
+            <span className="text-xs sm:text-sm font-semibold">{adSet.conversions}</span>
           </div>
         ) : (
-          <span className="text-sm text-muted-foreground">-</span>
+          <span className="text-xs sm:text-sm text-muted-foreground">-</span>
         )}
       </div>
 
-      {/* ROAS */}
-      <div className="w-20 text-right">
+      {/* ROAS - Hidden on mobile and tablet */}
+      <div className="w-16 sm:w-20 text-right hidden lg:block">
         <RoasBadge value={adSet.roas} />
       </div>
 
       {/* Arrow */}
-      <div className="w-8 flex justify-end">
+      <div className="w-6 sm:w-8 flex justify-end">
         {onClick && (
           <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
         )}
